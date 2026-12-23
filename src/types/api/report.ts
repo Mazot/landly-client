@@ -1,7 +1,7 @@
 // User reports for moderators — server feature `report`.
 import type { ServerDateTime, Uuid } from './shared'
 
-export const REPORT_TARGET_KINDS = ['org', 'person', 'conversation'] as const
+export const REPORT_TARGET_KINDS = ['org', 'person', 'conversation', 'link'] as const
 export type ReportTargetKind = (typeof REPORT_TARGET_KINDS)[number]
 
 export const REPORT_STATUSES = ['open', 'resolved', 'dismissed'] as const

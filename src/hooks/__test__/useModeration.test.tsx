@@ -62,6 +62,19 @@ describe('moderation decisions', () => {
     for (const key of orgKeys) expect(isInvalidated(client, key), JSON.stringify(key)).toBe(false)
   })
 
+  it('a decision on a community link refreshes the queue and the links, not people or organisations', async () => {
+    capture('post', '/api/moderation/approve', 'OK')
+    const { result, client } = renderQueryHook(() => useApprove())
+    const links = queryKeys.communityLinks.facets()
+    seed(client, queryKeys.moderation.queue(), links, ...orgKeys, peopleKey)
+
+    await act(() => result.current.mutateAsync({ kind: 'link', target_id: 'l1' }))
+
+    expect(isInvalidated(client, queryKeys.moderation.queue())).toBe(true)
+    expect(isInvalidated(client, links)).toBe(true)
+    for (const key of [...orgKeys, peopleKey]) expect(isInvalidated(client, key), JSON.stringify(key)).toBe(false)
+  })
+
   it('request-changes sends the note', async () => {
     const requests = capture('post', '/api/moderation/request-changes', 'OK')
     const { result } = renderQueryHook(() => useRequestChanges())

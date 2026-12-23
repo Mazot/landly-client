@@ -1,8 +1,11 @@
 // Typed fixtures shaped exactly like landly-server payloads (`src/types/api`).
 import type {
   AuthUser,
+  CommunityLink,
   Corridor,
   Country,
+  LinkFacets,
+  MyCommunityLink,
   OrganisationImage,
   Organisation,
   Person,
@@ -151,6 +154,47 @@ export const savedItem = (over: Partial<SavedItem> = {}): SavedItem => ({
   listName: null,
   note: null,
   createdAt: NOW,
+  ...over,
+})
+
+export const communityLink = (over: Partial<CommunityLink> = {}): CommunityLink => ({
+  id: uuid(),
+  fromCountryId: uuid(),
+  toCountryId: uuid(),
+  platform: 'telegram',
+  kind: 'chat',
+  url: 'https://t.me/berlin_ru_chat',
+  handle: '@berlin_ru_chat',
+  name: 'Russians in Berlin',
+  description: null,
+  topic: 'newcomers',
+  city: 'Berlin',
+  languages: [],
+  membersCount: null,
+  metadataRefreshedAt: null,
+  verified: false,
+  publishedAt: NOW,
+  createdAt: NOW,
+  ...over,
+})
+
+export const myCommunityLink = (over: Partial<MyCommunityLink> = {}): MyCommunityLink => ({
+  ...communityLink(),
+  status: 'pending',
+  moderationNote: null,
+  submitterIsOwner: false,
+  updatedAt: NOW,
+  ...over,
+})
+
+export const linkFacets = (over: Partial<LinkFacets> = {}): LinkFacets => ({
+  total: 3,
+  topics: [
+    { slug: 'newcomers', title: 'Newcomers', count: 2 },
+    { slug: 'jobs', title: 'Jobs', count: 1 },
+    { slug: 'kids', title: 'Kids & school', count: 0 },
+  ],
+  cities: [{ city: 'Berlin', count: 2 }],
   ...over,
 })
 
