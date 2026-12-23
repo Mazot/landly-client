@@ -1,7 +1,7 @@
 // Moderation queue and decisions — server feature `moderation` (moderator/admin only).
 import type { ServerDateTime, Uuid } from './shared'
 
-export const MODERATION_KINDS = ['org', 'person'] as const
+export const MODERATION_KINDS = ['org', 'person', 'link'] as const
 export type ModerationKind = (typeof MODERATION_KINDS)[number]
 
 export const MODERATION_ACTIONS = ['submitted', 'approve', 'request_changes', 'reject'] as const
@@ -27,7 +27,15 @@ export interface ModerationFlags {
   // person submission
   recommenderApprovedPeople?: number
   trustedRecommender?: boolean
-  // creator edit of a live organisation
+  // community link submission
+  /** The submitter says they run it. */
+  ownerClaimed?: boolean
+  /** A `wa.me` bot: check the number is not a person's. */
+  phoneNumber?: boolean
+  /** Another corridor already publishes it. */
+  listedElsewhere?: boolean
+  creatorLiveLinks?: number
+  // creator edit of a live organisation or link
   editedAfterApproval?: boolean
   // creator edit answering a moderator's "request changes" note
   resubmittedAfterChanges?: boolean
@@ -44,31 +52,33 @@ export interface ModerationEvent {
   createdAt: ServerDateTime
 }
 
-/** `ModerationQueueItemContent` — a pending organisation or person. */
+/** `ModerationQueueItemContent` — a pending organisation, person or link, or a reported link. */
 export interface ModerationQueueItem {
   kind: ModerationKind
   targetId: Uuid
   name: string
   city: string | null
-  /** Always `pending` while in the queue. */
+  /** `pending`, or `live` for a published link that was reported. */
   status: string
-  /** Creator of the organisation / recommender of the person. */
+  /** Creator of the organisation or link / recommender of the person. */
   submittedBy: Uuid | null
   lastEvent: ModerationEvent | null
   /** Open user reports against this item. */
   openReports: number
+  /** Where a community link leads; null for organisations and people. */
+  url: string | null
   createdAt: ServerDateTime
 }
 
-/** `GET /api/moderation/queue` — both kinds when omitted. */
+/** `GET /api/moderation/queue` — every kind when omitted. */
 export interface ModerationQueueQuery {
   kind?: ModerationKind
 }
 
 /**
  * Body of `POST /api/moderation/{approve,request-changes,reject}`.
- * Approve flips org → `live` / person → `awaiting`; request-changes requires a
- * `note` and keeps the item pending.
+ * Approve flips org / link → `live` and person → `awaiting`; request-changes requires a
+ * `note` and keeps the item pending (a published link goes back to `pending`).
  */
 export interface ModerationDecisionRequest {
   kind: ModerationKind

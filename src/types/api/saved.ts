@@ -1,7 +1,7 @@
 // The caller's bookmarks — server feature `saved` (all routes need auth).
 import type { ServerDateTime, Uuid } from './shared'
 
-export const SAVED_KINDS = ['org', 'person', 'country', 'corridor'] as const
+export const SAVED_KINDS = ['org', 'person', 'country', 'corridor', 'link'] as const
 export type SavedKind = (typeof SAVED_KINDS)[number]
 
 /** `SavedItemContent` — polymorphic (`kind` + `targetId`, no FK). */
@@ -36,4 +36,5 @@ export interface SavedCounts {
   person: number
   country: number
   corridor: number
+  link: number
 }

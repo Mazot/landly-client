@@ -93,6 +93,10 @@ Used by the sign-in / sign-up forms (`components/auth/`). Re-checked against the
 - Server answers (401, 422 constraint, 429, network) are not form validation: keep them in the mutation state and map them with `components/auth/authErrors.ts`.
 - `<Trans>` tag names must not be HTML void elements (`<link>`, `<br>`, `<img>`…): the text after them escapes the component. Use `<cta>` / `<accent>`.
 
+### @tanstack/react-pacer 0.24 (pinned `~0.24`)
+
+- `useDebouncedValue(value, { wait })` → `[debounced, debouncer]` (the chats search). The package also has throttle, rate-limit and queue hooks.
+
 ### axios 1.20
 
 - Instance: use the existing `apiClient`; `create`, `mergeConfig` only for a genuinely different backend
@@ -176,7 +180,7 @@ Used by the sign-in / sign-up forms (`components/auth/`). Re-checked against the
 | `isSubmitting` flags threaded through props | `useFormStatus` / `useActionState`, or the mutation's `isPending` |
 | `forwardRef` wrappers in new components | `ref` as a regular prop (React 19) |
 | A document-head library (helmet) | render `<title>` / `<meta>` directly (React 19 hoists them) |
-| `setTimeout` debounce/throttle helpers | `useDeferredValue`; for real debounce/throttle/rate-limit install `@tanstack/react-pacer` |
+| `setTimeout` debounce/throttle helpers | `useDeferredValue`; for real debounce/throttle/rate-limit `@tanstack/react-pacer` (installed) |
 | Hand-made form state + validation | `@tanstack/react-form` + `zod` (installed — see above) |
 | Hand-made table sorting/filtering/pagination | install `@tanstack/react-table` |
 | Rendering hundreds of rows/markers in a list | install `@tanstack/react-virtual` |

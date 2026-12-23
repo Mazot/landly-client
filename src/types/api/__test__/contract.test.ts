@@ -15,10 +15,13 @@ describe('enum values (migration CHECK constraints)', () => {
     ['USER_ROLES', 'users.role', ['user', 'moderator', 'admin']],
     ['HERE_AS', 'users.here_as', ['newcomer', 'helping', 'exploring']],
     ['LOCALES', 'users.locale', ['en', 'ru', 'uk']],
-    ['SAVED_KINDS', 'saved_items.kind', ['org', 'person', 'country', 'corridor']],
-    ['REPORT_TARGET_KINDS', 'reports.target_kind', ['org', 'person', 'conversation']],
+    ['SAVED_KINDS', 'saved_items.kind', ['org', 'person', 'country', 'corridor', 'link']],
+    ['REPORT_TARGET_KINDS', 'reports.target_kind', ['org', 'person', 'conversation', 'link']],
     ['REPORT_STATUSES', 'reports.status', ['open', 'resolved', 'dismissed']],
-    ['MODERATION_KINDS', 'moderation_events.target_kind', ['org', 'person']],
+    ['MODERATION_KINDS', 'moderation_events.target_kind', ['org', 'person', 'link']],
+    ['LINK_PLATFORMS', 'community_links.platform', ['telegram', 'whatsapp', 'facebook', 'viber']],
+    ['LINK_KINDS', 'community_links.kind', ['channel', 'chat', 'group', 'bot']],
+    ['LINK_STATUSES', 'community_links.status', ['pending', 'live', 'rejected']],
     ['MODERATION_ACTIONS', 'moderation_events.action', ['submitted', 'approve', 'request_changes', 'reject']],
   ] as const)('%s = %s', (name, _column, values) => {
     expect(api[name]).toEqual(values)
@@ -33,6 +36,14 @@ describe('values fixed in server code', () => {
   it('largest page of GET /organisation/mine and GET /person/mine (controller clamp)', () => {
     expect(api.MINE_MAX_LIMIT).toBe(100)
     expect(api.MINE_DEFAULT_LIMIT).toBe(20)
+  })
+
+  it('community links: sorts, bot platforms, limits and the duplicate constraint (community_link/)', () => {
+    expect(api.LINK_SORTS).toEqual(['recommended', 'newest'])
+    expect(api.BOT_PLATFORMS).toEqual(['telegram', 'whatsapp'])
+    expect([api.LINK_NAME_MAX_CHARS, api.LINK_DESCRIPTION_MAX_CHARS]).toEqual([128, 500])
+    expect([api.LINK_LIST_DEFAULT_LIMIT, api.LINK_LIST_MAX_LIMIT]).toEqual([20, 100])
+    expect(api.LINK_DUPLICATE_CONSTRAINT).toBe('community_links_url_corridor_key')
   })
 
   it('search sorts accepted by GET /organisation/search', () => {

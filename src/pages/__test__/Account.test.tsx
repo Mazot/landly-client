@@ -5,7 +5,7 @@ import { delay, http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import i18n from '@/i18n'
 import { useAuthStore } from '@/stores/authStore'
-import { authUser, corridor, country, list, organisation, person, userProfile } from '@/test/factories'
+import { authUser, corridor, country, linkFacets, list, myCommunityLink, organisation, person, userProfile } from '@/test/factories'
 import { renderApp } from '@/test/render'
 import { API, capture, server } from '@/test/server'
 import { setViewportWidth } from '@/test/viewport'
@@ -67,6 +67,7 @@ beforeEach(async () => {
   capture('get', '/api/common/languages', languages)
   capture('get', '/api/organisation/mine', list([]))
   capture('get', '/api/person/mine', list([]))
+  capture('get', '/api/community-link/mine', list([]))
   capture('get', '/api/corridor/list', list([]))
 })
 
@@ -350,5 +351,71 @@ describe('EditProfilePage', () => {
     capture('get', `/api/user/${ME}/languages`, { userId: ME, languageIds: [] })
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('textbox', { name: 'Name' })).toBeInTheDocument()
+  })
+})
+
+describe('My links', () => {
+  const links = () => screen.findByRole('list', { name: 'My links' })
+
+  it('shows where each link stands, with the moderator’s note, and opens the edit form', async () => {
+    const user = userEvent.setup()
+    capture(
+      'get',
+      '/api/community-link/mine',
+      list([
+        myCommunityLink({ name: 'Live one', status: 'live', publishedAt: '2026-01-10T10:00:00' }),
+        myCommunityLink({ name: 'Old live', status: 'live', publishedAt: null, updatedAt: '2026-02-10T10:00:00' }),
+        myCommunityLink({ name: 'Waiting', status: 'pending', updatedAt: ago(2 * HOUR) }),
+        myCommunityLink({ name: 'Noted', status: 'pending', moderationNote: 'Describe it', updatedAt: ago(2 * HOUR), toCountryId: germany.id }),
+        myCommunityLink({ name: 'Refused', status: 'rejected', updatedAt: ago(2 * HOUR), toCountryId: 'gone' }),
+      ]),
+    )
+    capture('get', '/api/community-link/facets', linkFacets())
+    capture('get', '/api/common/languages', languages)
+    capture('post', '/api/community-link/preview', 'Too many requests', 429)
+    open('/account')
+
+    const list_ = await links()
+    for (const text of [/Telegram · Live since/, /Telegram · Submitted 2 hours ago/, /Changes requested · 2 hours ago/, /Rejected · 2 hours ago/]) {
+      expect(within(list_).getAllByText(text).length).toBeGreaterThan(0)
+    }
+    expect(within(list_).getByText('Describe it')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Add a link' })).toHaveAttribute('href', '/chats?add=1')
+
+    const [, , , noted, refused] = within(list_).getAllByRole('button', { name: 'Edit' })
+    await user.click(noted)
+    const sheet = screen.getByRole('dialog', { name: 'Edit the link' })
+    expect(within(sheet).getByPlaceholderText('All of Germany')).toBeInTheDocument()
+    await user.click(within(sheet).getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await user.click(refused)
+    expect(screen.getByRole('dialog', { name: 'Edit the link' })).toBeInTheDocument()
+  })
+
+  it('says when there are none and when they cannot be loaded', async () => {
+    const first = open('/account')
+    expect(await screen.findByText('Add a chat or bot that helped you.')).toBeInTheDocument()
+    first.unmount()
+
+    capture('get', '/api/community-link/mine', 'Internal Server Error', 500)
+    open('/account')
+    expect(await screen.findByText("Couldn't load your links.")).toBeInTheDocument()
+  })
+
+  it('loads more on demand', async () => {
+    const user = userEvent.setup()
+    capture('get', '/api/community-link/mine', list(Array.from({ length: MINE_DEFAULT_LIMIT }, (_, i) => myCommunityLink({ name: `Link ${i}` }))))
+    open('/account')
+    const list_ = await links()
+
+    capture('get', '/api/community-link/mine', 'Internal Server Error', 500)
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Show more' })).toBeEnabled())
+    expect(within(list_).getByText('Link 0')).toBeInTheDocument()
+    const retry = capture('get', '/api/community-link/mine', list([myCommunityLink({ name: 'Last one' })]))
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+
+    expect(await within(list_).findByText('Last one')).toBeInTheDocument()
+    expect(retry[0].query.get('offset')).toBe(String(MINE_DEFAULT_LIMIT))
   })
 })

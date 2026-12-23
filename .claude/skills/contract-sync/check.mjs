@@ -122,6 +122,7 @@ const PATHSPEC = [
 // server feature dir → client files to look at
 const FEATURE_MAP = {
   common: { types: 'common.ts', service: 'common.service.ts', hooks: 'useCommon.ts' },
+  community_link: { types: 'communityLink.ts', service: 'community-link.service.ts', hooks: 'useCommunityLinks.ts' },
   corridor: { types: 'corridor.ts', service: 'corridor.service.ts', hooks: 'useCorridors.ts' },
   country_connection: {
     types: 'countryConnection.ts',

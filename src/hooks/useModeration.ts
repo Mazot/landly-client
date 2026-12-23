@@ -18,7 +18,7 @@ export const useModerationQueue = (query?: ModerationQueueQuery) => {
 
 /**
  * A decision changes the queue and makes the item (in)visible in lists; an
- * approved organisation also changes the country/corridor place counts.
+ * organisation also changes the country/corridor place counts.
  */
 const useInvalidateAfterDecision = () => {
   const queryClient = useQueryClient()
@@ -27,6 +27,8 @@ const useInvalidateAfterDecision = () => {
     if (kind === 'org') {
       queryClient.invalidateQueries({ queryKey: queryKeys.organisations.all })
       invalidatePlaceSummaries(queryClient)
+    } else if (kind === 'link') {
+      queryClient.invalidateQueries({ queryKey: queryKeys.communityLinks.all })
     } else {
       queryClient.invalidateQueries({ queryKey: queryKeys.people.all })
     }

@@ -1,8 +1,10 @@
 import type {
+  CommunityLinksQuery,
   CountriesQuery,
   CountryConnectionsQuery,
   FindDuplicatesQuery,
   LanguagesQuery,
+  LinkFacetsQuery,
   ModerationQueueQuery,
   OrganisationsListQuery,
   PaginationParams,
@@ -88,6 +90,17 @@ export const queryKeys = {
     list: (query?: SavedListQuery) => ['saved', 'list', query ?? {}] as const,
     counts: ['saved', 'counts'] as const,
   },
+  communityLinks: {
+    all: ['community-links'] as const,
+    list: (query: Partial<CommunityLinksQuery>) => ['community-links', 'list', query] as const,
+    facets: (query?: LinkFacetsQuery) => ['community-links', 'facets', query ?? {}] as const,
+    /** The caller's own links (any status). */
+    mine: (query?: PaginationParams) => ['community-links', 'mine', query ?? {}] as const,
+    detail: (id: Uuid) => ['community-links', 'detail', id] as const,
+  },
+  /** Outside `communityLinks`: a write must not ask the rate-limited preview again. */
+  linkPreview: (url: string) => ['link-preview', url] as const,
+
   moderation: {
     all: ['moderation'] as const,
     queue: (query?: ModerationQueueQuery) => ['moderation', 'queue', query ?? {}] as const,

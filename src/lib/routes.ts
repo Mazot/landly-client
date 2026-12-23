@@ -5,6 +5,8 @@ export const ROUTES = {
   signUp: '/signup',
   /** The map; public, and where a signed-in user lands. */
   map: '/map',
+  /** Chats, channels and bots of the corridor; public. */
+  chats: '/chats',
   people: '/people',
   countries: '/countries',
   saved: '/saved',

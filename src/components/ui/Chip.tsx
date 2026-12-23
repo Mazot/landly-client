@@ -1,7 +1,8 @@
 import clsx from 'clsx'
 import type { ComponentProps } from 'react'
-import type { KnownOrganisationTypeSlug } from '@/types/api'
+import type { KnownOrganisationTypeSlug, LinkPlatform } from '@/types/api'
 import { ORG_TYPE_CLASSES } from './constants/orgTypes'
+import { PLATFORM_CLASSES } from './constants/platforms'
 import { Icon, type IconName } from './DS/Icon'
 import { FOCUS_RING } from './lib/classes'
 
@@ -14,12 +15,14 @@ export interface ChipProps extends ComponentProps<'button'> {
   orgType?: KnownOrganisationTypeSlug
   /** Selected org-type chip fills dark like the other chips (the dot keeps the type's colour) — for filter sheets. */
   solid?: boolean
+  /** Coloured dot of a community-link platform. */
+  platform?: LinkPlatform
   /** Dashed "+ Add" chip. */
   add?: boolean
 }
 
 /** Toggleable filter / choice pill. Use ChipGroup for a set of them. */
-export function Chip({ selected, size = 'md', icon, orgType, solid, add, type = 'button', className, children, ...rest }: ChipProps) {
+export function Chip({ selected, size = 'md', icon, orgType, platform, solid, add, type = 'button', className, children, ...rest }: ChipProps) {
   const typeCls = orgType && ORG_TYPE_CLASSES[orgType]
   return (
     <button
@@ -41,6 +44,7 @@ export function Chip({ selected, size = 'md', icon, orgType, solid, add, type = 
       {...rest}
     >
       {typeCls && <span className={clsx('size-2 rounded-full', typeCls.dot)} />}
+      {platform && <span className={clsx('size-2 rounded-full', PLATFORM_CLASSES[platform].dot)} />}
       {(icon ?? add) && <Icon name={icon ?? 'plus'} size={12} strokeWidth={2} />}
       {selected && !typeCls && !icon && <Icon name="check" size={12} strokeWidth={2.4} />}
       {children}

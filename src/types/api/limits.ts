@@ -36,6 +36,13 @@ export const CHECKIN_TIP_MAX_CHARS = 300
 export const SAVED_NOTE_MAX_CHARS = 1000
 export const SAVED_LIST_NAME_MAX_CHARS = 100
 
+// Community links
+export const LINK_NAME_MAX_CHARS = 128
+export const LINK_DESCRIPTION_MAX_CHARS = 500
+/** Page size of `GET /community-link/list` when `limit` is not sent, and its cap. */
+export const LINK_LIST_DEFAULT_LIMIT = 20
+export const LINK_LIST_MAX_LIMIT = 100
+
 // Reference data (admin writes)
 export const COMMON_INFO_MAX_CHARS = 2000
 export const ORG_TYPE_KEY_MAX_CHARS = 50
