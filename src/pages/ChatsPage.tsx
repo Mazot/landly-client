@@ -1,15 +1,18 @@
 import { useDebouncedValue } from '@tanstack/react-pacer'
 import { Trans, useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { ShowMore } from '@/components/account/ShowMore'
 import { LinkList } from '@/components/chats/LinkList'
+import { LinkSheet } from '@/components/chats/LinkSheet'
 import { TopicFilter } from '@/components/chats/TopicFilter'
 import { AppShell } from '@/components/layout/AppShell'
-import { Accent, Button, Callout, ChipGroup, EmptyState, InlineStatus, MobileHeader, PageHeader, PLATFORM_NAMES, SearchField, Segmented, Select } from '@/components/ui'
+import { Accent, Button, Callout, ChipGroup, EmptyState, IconButton, InlineStatus, MobileHeader, PageHeader, PLATFORM_NAMES, SearchField, Segmented, Select } from '@/components/ui'
 import { useCommunityLinks, useLinkFacets } from '@/hooks/useCommunityLinks'
 import { useCurrentCorridor } from '@/hooks/useCurrentCorridor'
 import { chatFiltersToQuery, DEFAULT_CHAT_FILTERS, isNarrowed, LINK_TABS, parseChatFilters, platformsOf, serializeChatFilters, type ChatFilters } from '@/lib/chatFilters'
+import { ROUTES, type ReturnState } from '@/lib/routes'
 import { useBreakpoint } from '@/lib/useBreakpoint'
+import { useAuthStore } from '@/stores/authStore'
 import { LINK_SORTS, type LinkPlatform, type LinkSort } from '@/types/api'
 
 /** How long the search waits for the typing to pause before it asks the server. */
@@ -17,7 +20,8 @@ export const SEARCH_TYPING_PAUSE_MS = 300
 
 /**
  * Chats, channels and bots of the current corridor (public). Links are added by members and checked
- * by moderators; topics, cities and counts come from the server.
+ * by moderators; topics, cities and counts come from the server. `?add=1` opens the "Add a link"
+ * sheet (signed in; a guest is sent to sign in and back).
  */
 export default function ChatsPage() {
   return (
@@ -31,6 +35,8 @@ function ChatsScreen() {
   const { t } = useTranslation()
   const size = useBreakpoint()
   const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
   const { from, to, isPending: corridorPending } = useCurrentCorridor()
 
   const filters = parseChatFilters(params)
@@ -53,6 +59,20 @@ function ChatsScreen() {
   const topicFilter = (layout: 'sidebar' | 'row') => (
     <TopicFilter layout={layout} facets={facets.data} country={country} topic={filters.topic} city={filters.city} onTopic={(topic) => change({ topic })} onCity={(city) => change({ city })} />
   )
+
+  const adding = params.has('add')
+  // The same view with the form open: where "Add a link" leads, and where signing in returns to.
+  const addSearch = () => {
+    const next = serializeChatFilters(filters)
+    next.set('add', '1')
+    return next
+  }
+  const signInToAdd: ReturnState = { from: { pathname: ROUTES.chats, search: `?${addSearch()}` } }
+  const add = () => {
+    if (isAuthenticated) return setParams(addSearch(), { replace: true })
+    navigate(ROUTES.signIn, { state: signInToAdd })
+  }
+  if (adding && !isAuthenticated) return <Navigate to={ROUTES.signIn} replace state={signInToAdd} />
 
   const results = () => {
     if (links.isError) return <Callout tone="danger">{t('chats.loadFailed')}</Callout>
@@ -85,7 +105,7 @@ function ChatsScreen() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {phone && <MobileHeader title={t('chats.title')} subtitle={summary} />}
+      {phone && <MobileHeader title={t('chats.title')} subtitle={summary} trailing={corridor && <IconButton icon="plus" label={t('chats.add')} onClick={add} />} />}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-295 px-4 py-3.5 md:px-7 md:py-7 lg:grid lg:grid-cols-[15rem_1fr] lg:items-start lg:gap-9 lg:px-8 lg:py-8">
           {desktop && <aside aria-label={t('chats.filters')}>{topicFilter('sidebar')}</aside>}
@@ -95,6 +115,13 @@ function ChatsScreen() {
                 className="mb-5"
                 size="lg"
                 eyebrow={summary}
+                actions={
+                  corridor && (
+                    <Button variant="accent" icon="plus" onClick={add}>
+                      {t('chats.add')}
+                    </Button>
+                  )
+                }
                 title={<Trans i18nKey={bots ? 'chats.headingBots' : 'chats.heading'} components={{ accent: <Accent>x</Accent> }} />}
               />
             )}
@@ -133,6 +160,7 @@ function ChatsScreen() {
           </div>
         </div>
       </div>
+      {adding && corridor && <LinkSheet corridor={{ fromId: corridor.from_country_id, toId: corridor.to_country_id }} country={country} onClose={() => setFilters(filters)} />}
     </div>
   )
 }

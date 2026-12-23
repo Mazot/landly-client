@@ -159,6 +159,45 @@ describe('ChatsPage', () => {
     await waitFor(() => expect(created[0]?.body).toEqual({ kind: 'link', target_id: 'l2' }))
   })
 
+  it.each(['button', 'link'])('sends a guest who wants to add a link to sign in (%s)', async (way) => {
+    const user = userEvent.setup()
+    open(way === 'link' ? '/chats?add=1' : '/chats')
+    if (way === 'button') await user.click(await screen.findByRole('button', { name: 'Add a link' }))
+    expect(screen.getByText('Sign in screen')).toBeInTheDocument()
+  })
+
+  it('sends a guest who reports a link to sign in', async () => {
+    const user = userEvent.setup()
+    open()
+    await screen.findByRole('list', { name: 'Links' })
+    await user.click(screen.getByRole('button', { name: 'Report Russians in Berlin' }))
+    expect(screen.getByText('Sign in screen')).toBeInTheDocument()
+  })
+
+  it.each([375, 1440])('opens the add form and the report form for a signed-in user (%ipx)', async (width) => {
+    const user = userEvent.setup()
+    setViewportWidth(width)
+    useAuthStore.getState().setAuth(authUser())
+    capture('get', '/api/user/me', userProfile())
+    capture('get', '/api/corridor/list', list([]))
+    capture('get', '/api/saved/list', list([]))
+    capture('get', '/api/common/languages', [])
+    open('/chats?kind=chat')
+    await screen.findByRole('list', { name: 'Links' })
+
+    await user.click(screen.getByRole('button', { name: 'Add a link' }))
+    expect(url()).toBe('/chats?kind=chat&add=1')
+    const sheet = screen.getByRole('dialog', { name: 'Add a link' })
+    await user.click(within(sheet).getByRole('button', { name: 'Cancel' }))
+    expect(url()).toBe('/chats?kind=chat')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Report Russians in Berlin' }))
+    const report = screen.getByRole('dialog', { name: 'Report Russians in Berlin' })
+    await user.click(within(report).getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
   it('loads the next page on demand', async () => {
     const user = userEvent.setup()
     capture('get', '/api/community-link/list', list(Array.from({ length: 20 }, (_, i) => communityLink({ name: `Chat ${i}` }))))

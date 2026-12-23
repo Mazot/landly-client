@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { MyCorridors } from '@/components/account/MyCorridors'
+import { MyLinks } from '@/components/account/MyLinks'
 import { MyPeople } from '@/components/account/MyPeople'
 import { MyPlaces } from '@/components/account/MyPlaces'
 import { ProfileSummary } from '@/components/account/ProfileSummary'
@@ -8,6 +9,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { useAppShell } from '@/components/layout/appShellContext'
 import { Button, EmptyState, InlineStatus, MobileHeader } from '@/components/ui'
 import { useAllCountries, useLanguages, useOrganisationTypes } from '@/hooks/useCommon'
+import { useMyLinks } from '@/hooks/useCommunityLinks'
 import { useCorridors } from '@/hooks/useCorridors'
 import { useMyOrganisations } from '@/hooks/useOrganisations'
 import { useMyPeople } from '@/hooks/usePeople'
@@ -18,7 +20,7 @@ import { useBreakpoint } from '@/lib/useBreakpoint'
 
 /**
  * Account (signed in): who you are, your counters and languages, and where everything you added
- * stands — places and people in every moderation status — plus your corridors.
+ * stands — places, people and links in every moderation status — plus your corridors.
  */
 export default function AccountPage() {
   return (
@@ -40,6 +42,7 @@ function AccountScreen() {
   const spoken = useUserLanguages(me.data?.id).data?.languageIds ?? []
   const places = useMyOrganisations()
   const people = useMyPeople()
+  const links = useMyLinks()
   const corridors = useCorridors()
 
   const signOut = () => {
@@ -88,6 +91,12 @@ function AccountScreen() {
                   people={people.data}
                   error={people.isError}
                   more={{ hasMore: people.hasNextPage, loading: people.isFetchingNextPage, onMore: () => void people.fetchNextPage() }}
+                />
+                <MyLinks
+                  links={links.data}
+                  error={links.isError}
+                  countries={countries}
+                  more={{ hasMore: links.hasNextPage, loading: links.isFetchingNextPage, onMore: () => void links.fetchNextPage() }}
                 />
                 <MyCorridors corridors={corridors.data?.items} error={corridors.isError} countries={countries} orgTypes={orgTypes} onManage={openCorridors} />
               </div>

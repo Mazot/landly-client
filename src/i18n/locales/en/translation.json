@@ -778,7 +778,19 @@
       }
     },
     "changesRequested": "Changes requested · {{ago}}",
-    "showMore": "Show more"
+    "showMore": "Show more",
+    "links": {
+      "title": "My links",
+      "subtitle": "Chats and bots you added",
+      "add": "Add a link",
+      "edit": "Edit",
+      "liveSince": "Live since {{date}}",
+      "submitted": "Submitted {{ago}}",
+      "rejected": "Rejected · {{ago}}",
+      "loadFailed": "Couldn't load your links.",
+      "empty": "No links yet",
+      "emptyHint": "Add a chat or bot that helped you."
+    }
   },
   "place": {
     "edit": "Edit place",
@@ -894,6 +906,61 @@
     "nothingFoundHint": "No link matches these filters.",
     "reset": "Reset filters",
     "noCorridor": "Choose a corridor to see its chats",
-    "note": "Links are added by members and checked by moderators. Report anything that asks for money or documents."
+    "note": "Links are added by members and checked by moderators. Report anything that asks for money or documents.",
+    "add": "Add a link",
+    "form": {
+      "title": "Add a link",
+      "editTitle": "Edit the link",
+      "subtitle": "A chat, channel, group or bot that helped you. Moderators check it before it appears.",
+      "url": "Link or @username",
+      "urlPlaceholder": "t.me/… or @name",
+      "reading": "Reading the link…",
+      "inviteLink": "Invite link",
+      "members_one": "{{formatted}} member",
+      "members_other": "{{formatted}} members",
+      "fromLink": "filled from the link",
+      "name": "Name",
+      "languages": "Languages",
+      "cityHint": "Leave empty if it isn't local.",
+      "why": "Why is it useful?",
+      "owner": "I'm an owner or admin",
+      "ownerHint": "A moderator can confirm it and give the verified mark.",
+      "kind": {
+        "channel": "Channel",
+        "chat": "Chat",
+        "group": "Group",
+        "bot": "Bot"
+      },
+      "reviewAgain": "Saving sends the link back to review.",
+      "cancel": "Cancel",
+      "submit": "Send for review",
+      "save": "Save changes",
+      "close": "Close",
+      "sent": "Sent for review",
+      "sentHint": "A moderator checks it before it appears. You can follow it in your account.",
+      "delete": "Delete link",
+      "deleteConfirm": "Delete “{{name}}”?",
+      "deleteYes": "Delete",
+      "errors": {
+        "urlRequired": "Paste a link or @username.",
+        "kindRequired": "Choose what it is.",
+        "nameRequired": "Give it a name.",
+        "topicRequired": "Choose a topic.",
+        "tooLong": "That's too long.",
+        "tooMany": "Too many.",
+        "quota": "You've sent a lot of links. Try again later.",
+        "duplicate": "This corridor already lists it.",
+        "generic": "Something went wrong. Please try again."
+      }
+    },
+    "report": {
+      "title": "Report {{name}}",
+      "subtitle": "Moderators read every report.",
+      "reason": "What's wrong?",
+      "required": "Say what is wrong.",
+      "submit": "Send report",
+      "sent": "Thanks. Moderators will check it.",
+      "tooMany": "Too many requests. Try again in a minute."
+    }
   }
 }
