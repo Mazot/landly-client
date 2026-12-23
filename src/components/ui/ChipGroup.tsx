@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { useTranslation } from 'react-i18next'
-import type { KnownOrganisationTypeSlug } from '@/types/api'
+import type { KnownOrganisationTypeSlug, LinkPlatform } from '@/types/api'
 import { Chip } from './Chip'
 import { UI_NS } from './i18n'
 import type { IconName } from './DS/Icon'
@@ -11,6 +11,7 @@ export interface ChipOption<T extends string = string> {
   label: string
   icon?: IconName
   orgType?: KnownOrganisationTypeSlug
+  platform?: LinkPlatform
 }
 
 interface CommonProps<T extends string> {
@@ -58,7 +59,7 @@ export function ChipGroup<T extends string>(props: ChipGroupProps<T>) {
   return (
     <div role="group" aria-label={label} className={clsx('flex gap-1.75', scroll ? 'scrollbar-none flex-nowrap overflow-x-auto' : 'flex-wrap', className)}>
       {options.map((o) => (
-        <Chip key={o.value} size={size} icon={o.icon} orgType={o.orgType} solid={solid} selected={list.includes(o.value)} onClick={() => toggle(o.value)}>
+        <Chip key={o.value} size={size} icon={o.icon} orgType={o.orgType} platform={o.platform} solid={solid} selected={list.includes(o.value)} onClick={() => toggle(o.value)}>
           {o.label}
         </Chip>
       ))}
