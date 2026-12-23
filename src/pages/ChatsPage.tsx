@@ -149,9 +149,12 @@ function ChatsScreen() {
                 value={filters.platforms}
                 onChange={(platforms) => change({ platforms })}
               />
-              <div className="w-full md:w-48">
-                <Select size="sm" aria-label={t('chats.sort.label')} options={LINK_SORTS.map((sort) => ({ value: sort, label: t(`chats.sort.${sort}`) }))} value={filters.sort} onChange={(event) => change({ sort: event.target.value as LinkSort })} />
-              </div>
+              {/* The design leaves the order out on phones: the server's "recommended" applies. */}
+              {!phone && (
+                <div className="w-48">
+                  <Select size="sm" aria-label={t('chats.sort.label')} options={LINK_SORTS.map((sort) => ({ value: sort, label: t(`chats.sort.${sort}`) }))} value={filters.sort} onChange={(event) => change({ sort: event.target.value as LinkSort })} />
+                </div>
+              )}
             </div>
             {results()}
             <Callout className="mt-4" icon="flag">

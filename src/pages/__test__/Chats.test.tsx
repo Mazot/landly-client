@@ -233,6 +233,7 @@ describe('ChatsPage', () => {
     expect(await screen.findByText('Russia → Germany · 3 links')).toBeInTheDocument()
     expect(screen.getByText('Chats & bots')).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'Chats' })).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Order' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
   })
 })
