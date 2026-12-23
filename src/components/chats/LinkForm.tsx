@@ -7,6 +7,7 @@ import { LanguagesField } from '@/components/place/LanguagesField'
 import { Callout, Checkbox, ChipGroup, Field, Icon, InlineStatus, ListItem, PLATFORM_NAMES, PlatformTile, TextArea } from '@/components/ui'
 import { useCreateLink, useLinkFacets, useLinkPreview, useUpdateLink } from '@/hooks/useCommunityLinks'
 import { useUiLocale } from '@/hooks/useUiLocale'
+import { useMe } from '@/hooks/useUser'
 import { apiErrorBodyText, apiErrorConstraint, apiErrorStatus } from '@/lib/errors'
 import { EMPTY_LINK, kindFor, toCreateLink, toLinkValues, toUpdateLink } from '@/lib/linkDraft'
 import { CITY_MAX_CHARS, LINK_DESCRIPTION_MAX_CHARS, LINK_DUPLICATE_CONSTRAINT, LINK_KINDS, LINK_NAME_MAX_CHARS, URL_MAX_CHARS, type MyCommunityLink, type Uuid } from '@/types/api'
@@ -20,8 +21,8 @@ export interface LinkFormProps {
   country: string
   /** Edit mode: the caller's link being changed. */
   link?: MyCommunityLink
-  /** The link was sent (or saved). */
-  onDone: () => void
+  /** The link was sent (or saved), as the server now has it. */
+  onDone: (link: MyCommunityLink) => void
   /** Whether the link is being read or sent: not the moment to submit. */
   onBusy?: (busy: boolean) => void
 }
@@ -43,13 +44,19 @@ export function LinkForm({ id, corridor, country, link, onDone, onBusy }: LinkFo
   const preview = useLinkPreview(committedUrl || undefined)
   // Refused links cannot be sent; with no answer for another reason every kind is on offer.
   const refused = apiErrorStatus(preview.error) === 422
-  const kinds = preview.data?.kinds ?? (preview.isError && !refused ? [...LINK_KINDS] : [])
+  const offered = preview.data?.kinds ?? (preview.isError && !refused ? [...LINK_KINDS] : [])
+  // The stored link keeps the kind it was accepted with, even if a preview that could not ask
+  // Telegram does not offer it.
+  const stored = !!link && committedUrl === link.url
+  const kinds = stored && offered.length > 0 && !offered.includes(link.kind) ? [link.kind, ...offered] : offered
+  const role = useMe().data?.role
+  const moderator = role === 'moderator' || role === 'admin'
 
   const form = useForm({
     defaultValues: link ? toLinkValues(link) : EMPTY_LINK,
     validators: { onSubmit: linkSchema },
     onSubmit: ({ value }) => {
-      const options = { onSuccess: onDone }
+      const options = { onSuccess: (saved: MyCommunityLink) => onDone(saved) }
       if (link) update.mutate({ id: link.id, body: toUpdateLink(value, link) }, options)
       else create.mutate(toCreateLink(value, corridor), options)
     },
@@ -62,12 +69,12 @@ export function LinkForm({ id, corridor, country, link, onDone, onBusy }: LinkFo
   const filledName = useRef('')
   useEffect(() => {
     if (!found) return
-    form.setFieldValue('kind', kindFor(form.getFieldValue('kind'), found.kinds))
+    form.setFieldValue('kind', stored ? link.kind : kindFor(form.getFieldValue('kind'), found.kinds))
     const name = form.getFieldValue('name')
     if (name && name !== filledName.current) return
     filledName.current = found.name ?? ''
     form.setFieldValue('name', filledName.current)
-  }, [found, form])
+  }, [found, form, stored, link])
 
   const busy = preview.isFetching || saving.isPending
   useEffect(() => onBusy?.(busy), [busy, onBusy])
@@ -94,7 +101,8 @@ export function LinkForm({ id, corridor, country, link, onDone, onBusy }: LinkFo
       }}
       className="flex flex-col gap-4 pb-2"
     >
-      {link?.status === 'live' && <Callout tone="warning" title={t('chats.form.reviewAgain')} />}
+      {/* A moderator's edit leaves a published link published. */}
+      {link?.status === 'live' && role && !moderator && <Callout tone="warning" title={t('chats.form.reviewAgain')} />}
 
       <form.Field name="url" listeners={{ onBlur: ({ value }) => setCommittedUrl(value.trim()) }}>
         {(field) => (

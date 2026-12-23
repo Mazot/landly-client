@@ -951,7 +951,10 @@
         "quota": "You've sent a lot of links. Try again later.",
         "duplicate": "This corridor already lists it.",
         "generic": "Something went wrong. Please try again."
-      }
+      },
+      "saved": "Saved",
+      "savedLive": "The changes are published.",
+      "savedRejected": "The link stays rejected. To have it reviewed again, delete it and add it once more."
     },
     "report": {
       "title": "Report {{name}}",
@@ -961,6 +964,7 @@
       "submit": "Send report",
       "sent": "Thanks. Moderators will check it.",
       "tooMany": "Too many requests. Try again in a minute."
-    }
+    },
+    "moreFailed": "Couldn't load more links. Try again."
   }
 }

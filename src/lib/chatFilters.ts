@@ -1,7 +1,7 @@
 // Filters of the chats & bots catalogue. They live in the URL (`/chats?kind=bot&topic=jobs`), so a
 // reload or a shared link keeps the view, and map onto `GET /api/community-link/list`.
 import { compact, pickBy } from 'es-toolkit'
-import { BOT_PLATFORMS, LINK_PLATFORMS, LINK_SORTS, type CommunityLinksQuery, type LinkKind, type LinkPlatform, type LinkSort } from '@/types/api'
+import { BOT_PLATFORMS, FILTER_MAX_CHARS, LINK_PLATFORMS, LINK_SORTS, type CommunityLinksQuery, type LinkKind, type LinkPlatform, type LinkSort } from '@/types/api'
 
 /** The kind switch: groups are chats with more people, so one tab holds both. */
 export const LINK_TABS = ['all', 'channel', 'chat', 'bot'] as const
@@ -26,14 +26,17 @@ export const DEFAULT_CHAT_FILTERS: ChatFilters = { q: '', topic: null, city: nul
 /** The platforms a tab offers: bots live on two of them. */
 export const platformsOf = (tab: LinkTab): readonly LinkPlatform[] => (tab === 'bot' ? BOT_PLATFORMS : LINK_PLATFORMS)
 
+/** A text filter cut to what the server takes (it counts characters); a longer one is a 422. */
+const capped = (value: string | null) => [...(value ?? '')].slice(0, FILTER_MAX_CHARS).join('')
+
 /** Filters from the URL; unknown or malformed values fall back to the defaults. */
 export function parseChatFilters(params: URLSearchParams): ChatFilters {
   const tab = LINK_TABS.find((candidate) => candidate === params.get('kind')) ?? DEFAULT_CHAT_FILTERS.tab
   const asked = params.get('platforms')?.split(',') ?? []
   return {
-    q: params.get('q') ?? '',
-    topic: params.get('topic') || null,
-    city: params.get('city') || null,
+    q: capped(params.get('q')),
+    topic: capped(params.get('topic')) || null,
+    city: capped(params.get('city')) || null,
     platforms: platformsOf(tab).filter((platform) => asked.includes(platform)),
     tab,
     sort: LINK_SORTS.find((candidate) => candidate === params.get('sort')) ?? DEFAULT_CHAT_FILTERS.sort,

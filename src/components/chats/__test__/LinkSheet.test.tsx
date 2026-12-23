@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import i18n from '@/i18n'
 import { useAuthStore } from '@/stores/authStore'
-import { authUser, linkFacets, myCommunityLink } from '@/test/factories'
+import { authUser, linkFacets, myCommunityLink, userProfile } from '@/test/factories'
 import { renderApp } from '@/test/render'
 import { capture } from '@/test/server'
 import { LinkSheet } from '../LinkSheet'
@@ -26,6 +26,7 @@ let previews: ReturnType<typeof capture>
 beforeEach(async () => {
   await i18n.changeLanguage('en')
   useAuthStore.getState().setAuth(authUser())
+  capture('get', '/api/user/me', userProfile())
   capture('get', '/api/community-link/facets', linkFacets())
   capture('get', '/api/common/languages', [{ id: 'l1', name: 'Russian', symbol: 'rus' }])
   previews = capture('post', '/api/community-link/preview', preview)
@@ -162,7 +163,7 @@ describe('editing a link', () => {
     const updated = capture('put', '/api/community-link/update/l1', myCommunityLink())
     open({ link })
 
-    expect(screen.getByText('Saving sends the link back to review.')).toBeInTheDocument()
+    expect(await screen.findByText('Saving sends the link back to review.')).toBeInTheDocument()
     expect(urlField()).toHaveValue('https://t.me/kita')
     await screen.findByText(/filled from the link/)
     expect(nameField()).toHaveValue('Old name')
@@ -174,6 +175,62 @@ describe('editing a link', () => {
 
     expect(await screen.findByText('Sent for review')).toBeInTheDocument()
     expect(updated[0].body).toEqual({ kind: 'chat', name: 'New name', topic: 'newcomers', city: 'Berlin', description: '', languages: [] })
+  })
+
+  it('keeps a stored bot a bot when Telegram cannot be asked', async () => {
+    const user = userEvent.setup()
+    // Without Telegram the preview only knows what the URL suggests: `@BotFather` looks like a chat.
+    capture('post', '/api/community-link/preview', { ...preview, name: null, membersCount: null, kinds: ['channel', 'chat', 'group'] })
+    const updated = capture('put', '/api/community-link/update/l1', myCommunityLink())
+    open({ link: { ...link, kind: 'bot', url: 'https://t.me/BotFather' } })
+    await screen.findByRole('button', { name: 'Chat' })
+
+    expect(screen.getByRole('button', { name: 'Bot' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    await waitFor(() => expect(updated[0]?.body).toMatchObject({ kind: 'bot' }))
+  })
+
+  it('goes back to the stored kind when the stored address is put back', async () => {
+    const user = userEvent.setup()
+    open({ link: { ...link, kind: 'channel', url: 'https://t.me/news' } })
+    await screen.findByText(/filled from the link/)
+    // The preview offers chat and group only: the stored channel stays chosen beside them.
+    expect(screen.getByRole('button', { name: 'Channel' })).toHaveAttribute('aria-pressed', 'true')
+
+    await user.clear(urlField())
+    await user.type(urlField(), '@other')
+    await user.tab()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Chat' })).toHaveAttribute('aria-pressed', 'true'))
+
+    await user.clear(urlField())
+    await user.type(urlField(), 'https://t.me/news')
+    await user.tab()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Channel' })).toHaveAttribute('aria-pressed', 'true'))
+  })
+
+  it.each([
+    ['live', 'The changes are published.'],
+    ['rejected', /stays rejected/],
+  ] as const)('says what happens to a link the server keeps %s', async (status, message) => {
+    const user = userEvent.setup()
+    capture('put', '/api/community-link/update/l1', myCommunityLink({ status }))
+    open({ link: { ...link, status } })
+    await screen.findByText(/filled from the link/)
+
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByText(message)).toBeInTheDocument()
+    expect(screen.queryByText('Sent for review')).not.toBeInTheDocument()
+  })
+
+  it.each(['moderator', 'admin'] as const)('does not warn a %s about review: their edit stays published', async (role) => {
+    const requests = capture('get', '/api/user/me', userProfile({ role }))
+    open({ link })
+    await screen.findByText(/filled from the link/)
+    await waitFor(() => expect(requests).toHaveLength(1))
+
+    expect(screen.queryByText('Saving sends the link back to review.')).not.toBeInTheDocument()
   })
 
   it('deletes after a confirmation', async () => {

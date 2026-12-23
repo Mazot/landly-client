@@ -407,11 +407,15 @@ describe('My links', () => {
     capture('get', '/api/community-link/mine', list(Array.from({ length: MINE_DEFAULT_LIMIT }, (_, i) => myCommunityLink({ name: `Link ${i}` }))))
     open('/account')
     const list_ = await links()
-    const next = capture('get', '/api/community-link/mine', list([myCommunityLink({ name: 'Last one' })]))
 
+    capture('get', '/api/community-link/mine', 'Internal Server Error', 500)
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Show more' })).toBeEnabled())
+    expect(within(list_).getByText('Link 0')).toBeInTheDocument()
+    const retry = capture('get', '/api/community-link/mine', list([myCommunityLink({ name: 'Last one' })]))
     await user.click(screen.getByRole('button', { name: 'Show more' }))
 
     expect(await within(list_).findByText('Last one')).toBeInTheDocument()
-    expect(next[0].query.get('offset')).toBe(String(MINE_DEFAULT_LIMIT))
+    expect(retry[0].query.get('offset')).toBe(String(MINE_DEFAULT_LIMIT))
   })
 })

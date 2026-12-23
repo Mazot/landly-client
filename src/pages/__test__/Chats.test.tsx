@@ -128,6 +128,32 @@ describe('ChatsPage', () => {
     expect(within(items).getByText('jobs')).toBeInTheDocument()
   })
 
+  it('keeps the cards when the next page fails, and lets it be asked again', async () => {
+    const user = userEvent.setup()
+    capture('get', '/api/community-link/list', list(Array.from({ length: 20 }, (_, i) => communityLink({ name: `Chat ${i}` }))))
+    open()
+    const more = await screen.findByRole('button', { name: 'Show more' })
+    capture('get', '/api/community-link/list', 'Internal Server Error', 500)
+
+    await user.click(more)
+
+    expect(await screen.findByText("Couldn't load more links. Try again.")).toBeInTheDocument()
+    expect(screen.getByText('Chat 0')).toBeInTheDocument()
+    capture('get', '/api/community-link/list', list([jobs]))
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(await screen.findByText('Jobs in Germany')).toBeInTheDocument()
+  })
+
+  it('never asks for a longer search than the server takes', async () => {
+    open(`/chats?q=${'a'.repeat(150)}`)
+    await screen.findByRole('list', { name: 'Links' })
+
+    const search = screen.getByRole('searchbox', { name: 'Search chats, channels, bots' })
+    expect(search).toHaveAttribute('maxlength', '100')
+    expect(search).toHaveValue('a'.repeat(100))
+    expect(lists[0].query.get('q')).toBe('a'.repeat(100))
+  })
+
   it('asks for a corridor when there are no countries to make one', async () => {
     capture('get', '/api/common/countries', [])
     open()

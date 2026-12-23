@@ -13,7 +13,7 @@ import { chatFiltersToQuery, DEFAULT_CHAT_FILTERS, isNarrowed, LINK_TABS, parseC
 import { ROUTES, type ReturnState } from '@/lib/routes'
 import { useBreakpoint } from '@/lib/useBreakpoint'
 import { useAuthStore } from '@/stores/authStore'
-import { LINK_SORTS, type LinkPlatform, type LinkSort } from '@/types/api'
+import { FILTER_MAX_CHARS, LINK_SORTS, type LinkPlatform, type LinkSort } from '@/types/api'
 
 /** How long the search waits for the typing to pause before it asks the server. */
 export const SEARCH_TYPING_PAUSE_MS = 300
@@ -75,7 +75,8 @@ function ChatsScreen() {
   if (adding && !isAuthenticated) return <Navigate to={ROUTES.signIn} replace state={signInToAdd} />
 
   const results = () => {
-    if (links.isError) return <Callout tone="danger">{t('chats.loadFailed')}</Callout>
+    // A page that failed to load leaves the ones already shown.
+    if (links.isError && !links.data) return <Callout tone="danger">{t('chats.loadFailed')}</Callout>
     if (!links.data) {
       // Without a corridor (no countries at all) there is nothing to wait for.
       return corridor || corridorPending ? <InlineStatus>{t('chats.loading')}</InlineStatus> : <EmptyState icon="globe" title={t('chats.noCorridor')} />
@@ -98,6 +99,11 @@ function ChatsScreen() {
     return (
       <>
         <LinkList links={rows} topics={facets.data?.topics ?? []} country={country} />
+        {links.isFetchNextPageError && (
+          <Callout tone="danger" className="mt-3">
+            {t('chats.moreFailed')}
+          </Callout>
+        )}
         <ShowMore hasMore={links.hasNextPage} loading={links.isFetchingNextPage} onMore={() => void links.fetchNextPage()} />
       </>
     )
@@ -127,7 +133,7 @@ function ChatsScreen() {
             )}
             <div className="mb-3 flex flex-col gap-2.5 md:flex-row md:items-center">
               <div className="min-w-0 flex-1">
-                <SearchField size="sm" aria-label={t('chats.search')} placeholder={t('chats.search')} value={filters.q} onChange={(event) => change({ q: event.target.value })} />
+                <SearchField size="sm" aria-label={t('chats.search')} placeholder={t('chats.search')} maxLength={FILTER_MAX_CHARS} value={filters.q} onChange={(event) => change({ q: event.target.value })} />
               </div>
               <Segmented
                 block={phone}

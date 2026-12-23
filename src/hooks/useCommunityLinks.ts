@@ -1,4 +1,4 @@
-import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { nextOffset } from '@/lib/query'
 import { queryKeys } from '@/lib/queryKeys'
 import { communityLinkApi } from '@/services/community-link.service'
@@ -8,7 +8,8 @@ import { LINK_LIST_DEFAULT_LIMIT, MINE_DEFAULT_LIMIT } from '@/types/api'
 
 /**
  * The catalogue of a corridor, `pageSize` at a time. Pass `undefined` until the corridor is
- * known; the previous list stays on screen while another filter loads.
+ * known; the previous list stays on screen while another filter loads — never another corridor's,
+ * which the screen would label with the new country.
  */
 export const useCommunityLinks = (query: Omit<CommunityLinksQuery, 'limit' | 'offset'> | undefined, pageSize = LINK_LIST_DEFAULT_LIMIT) =>
   useInfiniteQuery({
@@ -18,7 +19,10 @@ export const useCommunityLinks = (query: Omit<CommunityLinksQuery, 'limit' | 'of
     getNextPageParam: nextOffset(pageSize),
     select: (data) => data.pages.flatMap((page) => page.items),
     enabled: !!query,
-    placeholderData: keepPreviousData,
+    placeholderData: (previous, previousQuery) => {
+      const before = previousQuery?.queryKey[2]
+      return before?.from_country_id === query?.from_country_id && before?.to_country_id === query?.to_country_id ? previous : undefined
+    },
   })
 
 /** Counters of the corridor's published links: total, topics, cities. */

@@ -44,6 +44,21 @@ describe('community link queries', () => {
     expect(result.current.hasNextPage).toBe(false)
   })
 
+  it('keeps the list while a filter loads, but not while another corridor does', async () => {
+    const germany = [communityLink()]
+    capture('get', '/api/community-link/list', list(germany))
+    const { result, rerender } = renderQueryHook((query: Parameters<typeof useCommunityLinks>[0]) => useCommunityLinks(query), { initialProps: corridor as Parameters<typeof useCommunityLinks>[0] })
+    await waitFor(() => expect(result.current.data).toEqual(germany))
+
+    rerender({ ...corridor, topic: 'jobs' })
+    expect(result.current.data).toEqual(germany)
+    await waitFor(() => expect(result.current.isFetching).toBe(false))
+
+    rerender({ from_country_id: 'ru', to_country_id: 'fr' })
+    expect(result.current.data).toBeUndefined()
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+  })
+
   it('loads the facets, one link and a preview', async () => {
     const facets = linkFacets()
     const link = communityLink({ id: 'l1' })

@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Callout, EmptyState, Sheet, TextLink } from '@/components/ui'
 import { useDeleteLink } from '@/hooks/useCommunityLinks'
-import type { MyCommunityLink, Uuid } from '@/types/api'
+import type { LinkStatus, MyCommunityLink, Uuid } from '@/types/api'
 import { LinkForm } from './LinkForm'
 
 export interface LinkSheetProps {
@@ -13,11 +13,18 @@ export interface LinkSheetProps {
   onClose: () => void
 }
 
-/** The add / edit form in a sheet, then "sent for review"; an own link can also be deleted here. */
+/** What to say once the server has the link, by where it left it. */
+const OUTCOMES: Record<LinkStatus, { title: string; hint: string }> = {
+  pending: { title: 'chats.form.sent', hint: 'chats.form.sentHint' },
+  live: { title: 'chats.form.saved', hint: 'chats.form.savedLive' },
+  rejected: { title: 'chats.form.saved', hint: 'chats.form.savedRejected' },
+}
+
+/** The add / edit form in a sheet, then what happens next; an own link can also be deleted here. */
 export function LinkSheet({ corridor, country, link, onClose }: LinkSheetProps) {
   const { t } = useTranslation()
   const formId = useId()
-  const [sent, setSent] = useState(false)
+  const [sent, setSent] = useState<MyCommunityLink>()
   const [busy, setBusy] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const remove = useDeleteLink()
@@ -47,10 +54,10 @@ export function LinkSheet({ corridor, country, link, onClose }: LinkSheetProps) 
       }
     >
       {sent ? (
-        <EmptyState icon="check" tone="success" align="center" card={false} title={t('chats.form.sent')} description={t('chats.form.sentHint')} />
+        <EmptyState icon="check" tone="success" align="center" card={false} title={t(OUTCOMES[sent.status].title)} description={t(OUTCOMES[sent.status].hint)} />
       ) : (
         <>
-          <LinkForm id={formId} corridor={corridor} country={country} link={link} onDone={() => setSent(true)} onBusy={setBusy} />
+          <LinkForm id={formId} corridor={corridor} country={country} link={link} onDone={setSent} onBusy={setBusy} />
           {link && !confirming && (
             <TextLink tone="danger" onClick={() => setConfirming(true)}>
               {t('chats.form.delete')}

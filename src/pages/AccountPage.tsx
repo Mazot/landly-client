@@ -94,7 +94,7 @@ function AccountScreen() {
                 />
                 <MyLinks
                   links={links.data}
-                  error={links.isError}
+                  error={links.isError && !links.data}
                   countries={countries}
                   more={{ hasMore: links.hasNextPage, loading: links.isFetchingNextPage, onMore: () => void links.fetchNextPage() }}
                 />

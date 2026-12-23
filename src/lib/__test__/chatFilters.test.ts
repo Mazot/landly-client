@@ -15,6 +15,13 @@ describe('chat filters ↔ URL', () => {
     expect(parseChatFilters(new URLSearchParams('kind=forum&sort=random&platforms=signal&topic=&city='))).toEqual(DEFAULT_CHAT_FILTERS)
   })
 
+  it('cuts texts to what the server takes, counting characters', () => {
+    const parsed = parseChatFilters(new URLSearchParams({ q: '😀'.repeat(101), topic: 't'.repeat(101), city: 'c'.repeat(101) }))
+    expect([...parsed.q]).toHaveLength(100)
+    expect(parsed.topic).toHaveLength(100)
+    expect(parsed.city).toHaveLength(100)
+  })
+
   it('drops the platforms a bot cannot be on', () => {
     expect(platformsOf('bot')).toEqual(['telegram', 'whatsapp'])
     expect(parseChatFilters(new URLSearchParams('kind=bot&platforms=viber,whatsapp')).platforms).toEqual(['whatsapp'])
