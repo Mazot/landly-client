@@ -27,7 +27,7 @@ describe('i18n', () => {
       walk(i18n.getResourceBundle(lng, 'translation')[section], section)
       return [...out].sort()
     }
-    for (const section of ['auth', 'landing', 'corridor']) {
+    for (const section of ['auth', 'landing', 'corridor', 'chats']) {
       expect(keys('ru', section)).toEqual(keys('en', section))
       expect(keys('uk', section)).toEqual(keys('en', section))
     }

@@ -28,19 +28,22 @@ export function AppShell({ children }: { children: ReactNode }) {
   const sections: NavTabsItem[] = [
     { to: ROUTES.map, label: t('topbar.nav.map'), icon: 'pin' },
     { to: ROUTES.people, label: t('topbar.nav.people'), icon: 'users' },
+    { to: ROUTES.chats, label: t('topbar.nav.chats'), icon: 'chat' },
     { to: ROUTES.countries, label: t('topbar.nav.countries'), icon: 'globe' },
     { to: ROUTES.saved, label: t('topbar.nav.saved'), icon: 'bookmark' },
   ]
+  // On phones Chats takes the People slot until the People screen exists; the design then puts both
+  // under People with a switch.
   const tabs: TabBarItem[] = guest
     ? [
         { to: ROUTES.map, label: t('topbar.nav.map'), icon: 'pin' },
-        { to: ROUTES.people, label: t('topbar.nav.people'), icon: 'users' },
+        { to: ROUTES.chats, label: t('topbar.nav.chats'), icon: 'chat' },
         { to: ROUTES.countries, label: t('topbar.nav.countries'), icon: 'globe' },
         { to: ROUTES.signIn, label: t('topbar.signIn'), icon: 'user' },
       ]
     : [
         { to: ROUTES.map, label: t('topbar.nav.map'), icon: 'pin' },
-        { to: ROUTES.people, label: t('topbar.nav.people'), icon: 'users' },
+        { to: ROUTES.chats, label: t('topbar.nav.chats'), icon: 'chat' },
         { to: ROUTES.add, label: t('topbar.addOrganization'), icon: 'plus', primary: true },
         { to: ROUTES.saved, label: t('topbar.nav.saved'), icon: 'bookmark' },
         { to: ROUTES.account, label: t('topbar.nav.account'), icon: 'user' },

@@ -140,7 +140,8 @@
       "countries": "Countries",
       "saved": "Saved",
       "people": "People",
-      "account": "Me"
+      "account": "Me",
+      "chats": "Chats"
     },
     "main": "Main",
     "add": "Add"
@@ -855,5 +856,44 @@
       "who": "@{{username}} · added this place",
       "fromGoogle": "Location from Google Maps"
     }
+  },
+  "chats": {
+    "title": "Chats & bots",
+    "heading": "Chats & <accent>channels</accent>",
+    "headingBots": "Useful <accent>bots</accent>",
+    "count_one": "{{count}} link",
+    "count_other": "{{count}} links",
+    "search": "Search chats, channels, bots",
+    "kind": "Kind",
+    "platform": "Platform",
+    "topic": "Topic",
+    "city": "City",
+    "filters": "Filters",
+    "allTopics": "All topics",
+    "wholeCountry": "All of {{country}}",
+    "tab": {
+      "all": "All",
+      "channel": "Channels",
+      "chat": "Chats & groups",
+      "chatShort": "Chats",
+      "bot": "Bots"
+    },
+    "sort": {
+      "label": "Order",
+      "recommended": "Recommended",
+      "newest": "Newest"
+    },
+    "list": "Links",
+    "justAdded": "Just added",
+    "checked": "Checked {{date}}",
+    "loading": "Loading links…",
+    "loadFailed": "Couldn't load the links. Please try again.",
+    "empty": "No links yet",
+    "emptyHint": "Nobody has added a chat or bot for this corridor yet.",
+    "nothingFound": "Nothing found",
+    "nothingFoundHint": "No link matches these filters.",
+    "reset": "Reset filters",
+    "noCorridor": "Choose a corridor to see its chats",
+    "note": "Links are added by members and checked by moderators. Report anything that asks for money or documents."
   }
 }
