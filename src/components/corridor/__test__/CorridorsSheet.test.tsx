@@ -53,6 +53,18 @@ describe('CorridorsSheet · guest', () => {
     expect(useCorridorStore.getState()).toMatchObject({ fromId: russia.id, toId: serbia.id })
   })
 
+  it('speaks of chats, not of the map, when opened over the chats screen', async () => {
+    capture('get', '/api/common/countries', [russia, germany])
+    const onClose = vi.fn()
+    renderApp(<CorridorsSheet onClose={onClose} />, { route: '/chats' })
+    expect(screen.getByText('We show the chats and bots for the country you live in')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Show the chats' })).toBeEnabled())
+
+    await userEvent.click(screen.getByRole('button', { name: 'Show the chats' }))
+
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
   it('has nothing to show before the countries are known', () => {
     capture('get', '/api/common/countries', [])
     open()

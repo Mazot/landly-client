@@ -575,6 +575,8 @@
     "destination": "Destination",
     "add": "Add corridor",
     "showMap": "Show the map",
+    "guestChatsSubtitle": "We show the chats and bots for the country you live in",
+    "showChats": "Show the chats",
     "loadFailed": "Couldn't load your corridors",
     "errors": {
       "exists": "You already have this corridor.",
