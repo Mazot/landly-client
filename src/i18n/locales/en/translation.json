@@ -932,6 +932,7 @@
         "bot": "Bot"
       },
       "reviewAgain": "Saving sends the link back to review.",
+      "topicsFailed": "Couldn't load the topics. Close this and try again.",
       "cancel": "Cancel",
       "submit": "Send for review",
       "save": "Save changes",
@@ -950,7 +951,12 @@
         "tooMany": "Too many.",
         "quota": "You've sent a lot of links. Try again later.",
         "duplicate": "This corridor already lists it.",
-        "generic": "Something went wrong. Please try again."
+        "generic": "Something went wrong. Please try again.",
+        "unsupported": "Only Telegram, WhatsApp, Facebook and Viber links to a chat, channel, group or bot can be added.",
+        "notFound": "Telegram has no such username.",
+        "personal": "This is a personal account or phone number, not a chat, channel, group or bot.",
+        "kindMismatch": "This link can't be of that kind. Choose another.",
+        "changed": "The link changed meanwhile. Close this and try again."
       },
       "saved": "Saved",
       "savedLive": "The changes are published.",

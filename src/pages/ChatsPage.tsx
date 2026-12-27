@@ -1,4 +1,5 @@
 import { useDebouncedValue } from '@tanstack/react-pacer'
+import { useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { ShowMore } from '@/components/account/ShowMore'
@@ -39,7 +40,16 @@ function ChatsScreen() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
   const { from, to, isPending: corridorPending } = useCurrentCorridor()
 
-  const filters = parseChatFilters(params)
+  // A city belongs to its destination: switching to another one drops it, while the city a shared
+  // link arrives with stays. `cityDestination` is the destination the URL's city is for.
+  const asked = parseChatFilters(params)
+  const [cityDestination, setCityDestination] = useState(to?.id)
+  if (to && to.id !== cityDestination && (!cityDestination || !asked.city)) setCityDestination(to.id)
+  const outdated = !!to && !!cityDestination && to.id !== cityDestination && !!asked.city
+  const filters = outdated ? { ...asked, city: null } : asked
+  useEffect(() => {
+    if (outdated) setParams(serializeChatFilters(filters), { replace: true })
+  })
   const setFilters = (next: ChatFilters) => setParams(serializeChatFilters(next), { replace: true })
   const change = (patch: Partial<ChatFilters>) => setFilters({ ...filters, ...patch })
   // Typing asks the server once it pauses; the list keeps its cards meanwhile.

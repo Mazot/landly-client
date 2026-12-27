@@ -8,10 +8,19 @@ import { Callout, Checkbox, ChipGroup, Field, Icon, InlineStatus, ListItem, PLAT
 import { useCreateLink, useLinkFacets, useLinkPreview, useUpdateLink } from '@/hooks/useCommunityLinks'
 import { useUiLocale } from '@/hooks/useUiLocale'
 import { useMe } from '@/hooks/useUser'
-import { apiErrorBodyText, apiErrorConstraint, apiErrorStatus } from '@/lib/errors'
+import { apiErrorBodyText, apiErrorCode, apiErrorConstraint, apiErrorStatus } from '@/lib/errors'
 import { EMPTY_LINK, kindFor, toCreateLink, toLinkValues, toUpdateLink } from '@/lib/linkDraft'
-import { CITY_MAX_CHARS, LINK_DESCRIPTION_MAX_CHARS, LINK_DUPLICATE_CONSTRAINT, LINK_KINDS, LINK_NAME_MAX_CHARS, URL_MAX_CHARS, type MyCommunityLink, type Uuid } from '@/types/api'
+import { CITY_MAX_CHARS, LINK_DESCRIPTION_MAX_CHARS, LINK_DUPLICATE_CONSTRAINT, LINK_ERROR_CODES, LINK_KINDS, LINK_NAME_MAX_CHARS, URL_MAX_CHARS, type LinkErrorCode, type MyCommunityLink, type Uuid } from '@/types/api'
 import { linkSchema } from './schema'
+
+/** How each refusal the server names is worded. */
+const REFUSALS: Record<LinkErrorCode, string> = {
+  link_unsupported: 'chats.form.errors.unsupported',
+  telegram_not_found: 'chats.form.errors.notFound',
+  telegram_personal_account: 'chats.form.errors.personal',
+  link_kind_mismatch: 'chats.form.errors.kindMismatch',
+  link_changed: 'chats.form.errors.changed',
+}
 
 export interface LinkFormProps {
   /** Id of the `<form>`, so a button outside it (the sheet's footer) can submit. */
@@ -38,7 +47,8 @@ export function LinkForm({ id, corridor, country, link, onDone, onBusy }: LinkFo
   const create = useCreateLink()
   const update = useUpdateLink()
   const saving = link ? update : create
-  const topics = useLinkFacets({ from_country_id: corridor.fromId, to_country_id: corridor.toId }).data?.topics ?? []
+  const facets = useLinkFacets({ from_country_id: corridor.fromId, to_country_id: corridor.toId })
+  const topics = facets.data?.topics ?? []
   // The link as last left in its field: what the preview is asked about.
   const [committedUrl, setCommittedUrl] = useState(link?.url ?? '')
   const preview = useLinkPreview(committedUrl || undefined)
@@ -83,10 +93,15 @@ export function LinkForm({ id, corridor, country, link, onDone, onBusy }: LinkFo
     const key = firstErrorKey(errors)
     return key ? t(key) : undefined
   }
+  /** Why the server refused: in the reader's language when it says which refusal it is. */
+  const refusal = (error: unknown) => {
+    const code = LINK_ERROR_CODES.find((known) => known === apiErrorCode(error))
+    return code ? t(REFUSALS[code]) : apiErrorBodyText(error)
+  }
   const failure = () => {
     if (apiErrorStatus(saving.error) === 429) return t('chats.form.errors.quota')
     if (apiErrorConstraint(saving.error) === LINK_DUPLICATE_CONSTRAINT) return t('chats.form.errors.duplicate')
-    return apiErrorBodyText(saving.error) ?? t('chats.form.errors.generic')
+    return refusal(saving.error) ?? t('chats.form.errors.generic')
   }
 
   return (
@@ -96,7 +111,10 @@ export function LinkForm({ id, corridor, country, link, onDone, onBusy }: LinkFo
       onSubmit={(event) => {
         event.preventDefault()
         event.stopPropagation()
-        setCommittedUrl(form.getFieldValue('url').trim())
+        const url = form.getFieldValue('url').trim()
+        setCommittedUrl(url)
+        // Name and kind on screen may still be another address's: read this one first.
+        if (url && (url !== committedUrl || preview.isFetching)) return
         void form.handleSubmit()
       }}
       className="flex flex-col gap-4 pb-2"
@@ -114,7 +132,7 @@ export function LinkForm({ id, corridor, country, link, onDone, onBusy }: LinkFo
             autoComplete="off"
             inputMode="url"
             maxLength={URL_MAX_CHARS}
-            serverError={refused ? (apiErrorBodyText(preview.error) ?? t('chats.form.errors.generic')) : undefined}
+            serverError={refused ? (refusal(preview.error) ?? t('chats.form.errors.generic')) : undefined}
           />
         )}
       </form.Field>
@@ -144,6 +162,8 @@ export function LinkForm({ id, corridor, country, link, onDone, onBusy }: LinkFo
       )}
 
       <form.Field name="name">{(field) => <FormTextField field={field} label={t('chats.form.name')} autoComplete="off" maxLength={LINK_NAME_MAX_CHARS} />}</form.Field>
+
+      {facets.isError && <Callout tone="danger">{t('chats.form.topicsFailed')}</Callout>}
 
       <form.Field name="topic">
         {(field) => (

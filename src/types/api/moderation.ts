@@ -68,6 +68,8 @@ export interface ModerationQueueItem {
   /** Where a community link leads; null for organisations and people. */
   url: string | null
   createdAt: ServerDateTime
+  /** Last change: the version a decision is made on. */
+  updatedAt: ServerDateTime
 }
 
 /** `GET /api/moderation/queue` — every kind when omitted. */
@@ -84,4 +86,9 @@ export interface ModerationDecisionRequest {
   kind: ModerationKind
   target_id: Uuid
   note?: string
+  /**
+   * The queue item's `updatedAt`. Required to approve a link; a decision on one edited since is a
+   * 422 `link_changed`. Ignored for organisations and people.
+   */
+  seen_updated_at?: ServerDateTime
 }

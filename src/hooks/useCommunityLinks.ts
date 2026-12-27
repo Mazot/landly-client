@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { uniqBy } from 'es-toolkit'
 import { nextOffset } from '@/lib/query'
 import { queryKeys } from '@/lib/queryKeys'
 import { communityLinkApi } from '@/services/community-link.service'
@@ -17,7 +18,8 @@ export const useCommunityLinks = (query: Omit<CommunityLinksQuery, 'limit' | 'of
     queryFn: ({ pageParam }) => communityLinkApi.list({ ...query!, limit: pageSize, offset: pageParam }),
     initialPageParam: 0,
     getNextPageParam: nextOffset(pageSize),
-    select: (data) => data.pages.flatMap((page) => page.items),
+    // The order moves (a new approval, a fresh count), so a link can come again on the next page.
+    select: (data) => uniqBy(data.pages.flatMap((page) => page.items), (link) => link.id),
     enabled: !!query,
     placeholderData: (previous, previousQuery) => {
       const before = previousQuery?.queryKey[2]

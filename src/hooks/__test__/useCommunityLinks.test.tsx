@@ -44,6 +44,17 @@ describe('community link queries', () => {
     expect(result.current.hasNextPage).toBe(false)
   })
 
+  it('shows a link once when it moved to the next page between the two requests', async () => {
+    const [a, b, c] = [communityLink(), communityLink(), communityLink()]
+    capture('get', '/api/community-link/list', list([a, b]))
+    const { result } = renderQueryHook(() => useCommunityLinks(corridor, 2))
+    await waitFor(() => expect(result.current.data).toEqual([a, b]))
+
+    capture('get', '/api/community-link/list', list([b, c]))
+    void result.current.fetchNextPage()
+    await waitFor(() => expect(result.current.data).toEqual([a, b, c]))
+  })
+
   it('keeps the list while a filter loads, but not while another corridor does', async () => {
     const germany = [communityLink()]
     capture('get', '/api/community-link/list', list(germany))

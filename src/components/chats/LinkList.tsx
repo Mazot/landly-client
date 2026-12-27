@@ -37,7 +37,8 @@ export function LinkList({ links, topics, country }: LinkListProps) {
 
   const note = (link: CommunityLink) => {
     if (isJustAdded(link.publishedAt)) return t('chats.justAdded')
-    return link.metadataRefreshedAt ? t('chats.checked', { date: formatDay(link.metadataRefreshedAt, locale) }) : undefined
+    // A read without a count found nothing to vouch for (a link that stopped working included).
+    return link.membersCount !== null && link.metadataRefreshedAt ? t('chats.checked', { date: formatDay(link.metadataRefreshedAt, locale) }) : undefined
   }
 
   return (

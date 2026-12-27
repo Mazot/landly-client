@@ -28,3 +28,10 @@ export function apiErrorConstraint(error: unknown): string | undefined {
   const body = error.response?.data
   return body && typeof body === 'object' ? body.constraint : undefined
 }
+
+/** `code` of a 422 whose message the app words itself, in the reader's language. */
+export function apiErrorCode(error: unknown): string | undefined {
+  if (!axios.isAxiosError<ApiErrorBody>(error)) return undefined
+  const body = error.response?.data
+  return body && typeof body === 'object' ? body.code : undefined
+}

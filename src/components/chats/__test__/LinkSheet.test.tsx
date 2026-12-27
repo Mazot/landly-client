@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import i18n from '@/i18n'
@@ -145,6 +145,63 @@ describe('adding a link', () => {
     await user.click(send())
 
     expect(await screen.findByText(message)).toBeInTheDocument()
+  })
+
+  it.each([
+    ['link_unsupported', 'Only Telegram, WhatsApp, Facebook and Viber links to a chat, channel, group or bot can be added.'],
+    ['telegram_not_found', 'Telegram has no such username.'],
+    ['telegram_personal_account', 'This is a personal account or phone number, not a chat, channel, group or bot.'],
+  ])('explains a refusal of %s in the reader’s language', async (code, message) => {
+    const user = userEvent.setup()
+    capture('post', '/api/community-link/preview', { error: 'server words', code }, 422)
+    open()
+    await user.type(urlField(), '@ivan')
+    await user.tab()
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+  })
+
+  it.each([
+    ['link_kind_mismatch', "This link can't be of that kind. Choose another."],
+    ['link_changed', 'The link changed meanwhile. Close this and try again.'],
+  ])('explains a %s on saving', async (code, message) => {
+    const user = userEvent.setup()
+    capture('post', '/api/community-link/create', { error: 'server words', code }, 422)
+    open()
+    await user.type(urlField(), '@kita')
+    await user.tab()
+    await waitFor(() => expect(nameField()).toHaveValue('Kita Berlin · RU'))
+    await user.click(await screen.findByRole('button', { name: 'Kids & school' }))
+    await user.click(send())
+    expect(await screen.findByText(message)).toBeInTheDocument()
+  })
+
+  it('reads a new address first, instead of sending what the previous one filled in', async () => {
+    const user = userEvent.setup()
+    const created = capture('post', '/api/community-link/create', myCommunityLink())
+    open()
+    await user.type(urlField(), 't.me/kita')
+    await user.tab()
+    await waitFor(() => expect(nameField()).toHaveValue('Kita Berlin · RU'))
+    await user.click(await screen.findByRole('button', { name: 'Kids & school' }))
+
+    const next = capture('post', '/api/community-link/preview', { ...preview, name: 'Jobs' })
+    await user.clear(urlField())
+    await user.type(urlField(), '@jobs')
+    // Enter in the field: the browser submits, the focus stays where it is (user-event does not
+    // count the sheet's button, which sits outside the form).
+    fireEvent.submit(urlField().closest('form')!)
+
+    await waitFor(() => expect(nameField()).toHaveValue('Jobs'))
+    expect(next[0].body).toEqual({ url: '@jobs' })
+    expect(created).toHaveLength(0)
+    await user.click(send())
+    await waitFor(() => expect(created[0]?.body).toMatchObject({ url: '@jobs', name: 'Jobs' }))
+  })
+
+  it('says when the topics could not be loaded', async () => {
+    capture('get', '/api/community-link/facets', 'Internal Server Error', 500)
+    open()
+    expect(await screen.findByText("Couldn't load the topics. Close this and try again.")).toBeInTheDocument()
   })
 
   it('closes on cancel', async () => {

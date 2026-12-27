@@ -1,10 +1,11 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
 import i18n from '@/i18n'
 import { formatDay } from '@/lib/dates'
 import { useAuthStore } from '@/stores/authStore'
+import { useCorridorStore } from '@/stores/corridorStore'
 import { authUser, communityLink, country, linkFacets, list, savedItem, userProfile } from '@/test/factories'
 import { renderApp } from '@/test/render'
 import { capture } from '@/test/server'
@@ -250,6 +251,32 @@ describe('ChatsPage', () => {
     expect(url()).toBe('/chats?topic=jobs&city=Berlin')
     await user.click(within(topics).getByRole('button', { name: 'All topics' }))
     expect(url()).toBe('/chats?city=Berlin')
+  })
+
+  it('says when a count was read only where there is a count', async () => {
+    // What a refresh leaves of a link that no longer works: a read time and no count.
+    capture('get', '/api/community-link/list', list([communityLink({ name: 'Gone', membersCount: null, publishedAt: '2026-01-10T10:00:00', metadataRefreshedAt: '2026-01-12T10:00:00' })]))
+    open()
+    await screen.findByRole('list', { name: 'Links' })
+    expect(screen.queryByText(/Checked/)).not.toBeInTheDocument()
+  })
+
+  it('drops the city when the destination changes, but not the one a shared link brought', async () => {
+    const france = country({ name: 'France', flag: '🇫🇷' })
+    capture('get', '/api/common/countries', [russia, germany, france])
+    open('/chats?city=Berlin&topic=jobs')
+    await screen.findByRole('list', { name: 'Links' })
+    expect(url()).toBe('/chats?city=Berlin&topic=jobs')
+
+    // Another origin, same destination: its cities are the same.
+    act(() => useCorridorStore.getState().setCorridor(france.id, germany.id))
+    await waitFor(() => expect(lists[lists.length - 1].query.get('from_country_id')).toBe(france.id))
+    expect(url()).toBe('/chats?city=Berlin&topic=jobs')
+
+    act(() => useCorridorStore.getState().setCorridor(russia.id, france.id))
+    await waitFor(() => expect(url()).toBe('/chats?topic=jobs'))
+    await waitFor(() => expect(lists[lists.length - 1].query.get('to_country_id')).toBe(france.id))
+    expect(lists.some((request) => request.query.get('to_country_id') === france.id && request.query.has('city'))).toBe(false)
   })
 
   it('on a phone has its own header and short tab names', async () => {

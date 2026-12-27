@@ -16,6 +16,10 @@ export type LinkStatus = (typeof LINK_STATUSES)[number]
 export const LINK_SORTS = ['recommended', 'newest'] as const
 export type LinkSort = (typeof LINK_SORTS)[number]
 
+/** `code` of the 422s the app explains in the reader's language (`community_link/entities.rs::error_code`). */
+export const LINK_ERROR_CODES = ['link_unsupported', 'telegram_not_found', 'telegram_personal_account', 'link_kind_mismatch', 'link_changed'] as const
+export type LinkErrorCode = (typeof LINK_ERROR_CODES)[number]
+
 /** `constraint` of the 422 for a community the corridor already lists. */
 export const LINK_DUPLICATE_CONSTRAINT = 'community_links_url_corridor_key'
 

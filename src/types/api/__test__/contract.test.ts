@@ -44,6 +44,7 @@ describe('values fixed in server code', () => {
     expect([api.LINK_NAME_MAX_CHARS, api.LINK_DESCRIPTION_MAX_CHARS]).toEqual([128, 500])
     expect([api.LINK_LIST_DEFAULT_LIMIT, api.LINK_LIST_MAX_LIMIT]).toEqual([20, 100])
     expect(api.LINK_DUPLICATE_CONSTRAINT).toBe('community_links_url_corridor_key')
+    expect(api.LINK_ERROR_CODES).toEqual(['link_unsupported', 'telegram_not_found', 'telegram_personal_account', 'link_kind_mismatch', 'link_changed'])
   })
 
   it('search sorts accepted by GET /organisation/search', () => {

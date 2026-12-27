@@ -1,6 +1,6 @@
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
 import { describe, expect, it } from 'vitest'
-import { apiErrorBodyText, apiErrorConstraint, apiErrorMessage, apiErrorStatus } from '../errors'
+import { apiErrorBodyText, apiErrorCode, apiErrorConstraint, apiErrorMessage, apiErrorStatus } from '../errors'
 
 const httpError = (status: number, data: unknown, message = 'Request failed') =>
   new AxiosError(message, 'ERR_BAD_RESPONSE', undefined, undefined, {
@@ -69,5 +69,14 @@ describe('apiErrorBodyText', () => {
     expect(apiErrorBodyText(httpError(500, 'Internal Server Error'))).toBeUndefined()
     expect(apiErrorBodyText(httpError(500, null))).toBeUndefined()
     expect(apiErrorBodyText(new Error('boom'))).toBeUndefined()
+  })
+})
+
+describe('apiErrorCode', () => {
+  it('returns the code of a 422 the app explains itself, else nothing', () => {
+    expect(apiErrorCode(httpError(422, { error: 'x', code: 'link_changed' }))).toBe('link_changed')
+    expect(apiErrorCode(httpError(422, { error: 'x' }))).toBeUndefined()
+    expect(apiErrorCode(httpError(500, 'Internal Server Error'))).toBeUndefined()
+    expect(apiErrorCode(new Error('x'))).toBeUndefined()
   })
 })
