@@ -45,6 +45,10 @@ export const ICON_PATHS = {
   zoomOut: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5M8 11h6" /></>,
   locate: <><circle cx="12" cy="12" r="3" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></>,
   sliders: <><path d="M4 6h11M4 12h7M4 18h13" /><circle cx="18" cy="6" r="2" /><circle cx="14" cy="12" r="2" /><circle cx="20" cy="18" r="2" /></>,
+  chat: <path d="M21 12a8 8 0 0 1-11.4 7.3L4 21l1.7-5.6A8 8 0 1 1 21 12Z" />,
+  megaphone: <><path d="M3 10v4h3l9 5V5l-9 5H3Z" /><path d="M18 9a4 4 0 0 1 0 6" /><path d="m7 14 1.5 6H11" /></>,
+  bot: <><rect x="4" y="8" width="16" height="12" rx="3" /><path d="M12 8V4M9 17h6M2 13v2M22 13v2" /><circle cx="9" cy="13" r="1" /><circle cx="15" cy="13" r="1" /></>,
+  external: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
 } satisfies Record<string, ReactNode>
 
 export type IconName = keyof typeof ICON_PATHS

@@ -42,6 +42,8 @@ export type ApiErrorBody =
   | {
       error: string
       constraint?: string
+      /** Names a 422 the app words itself (`LINK_ERROR_CODES`). */
+      code?: string
       details?: string
     }
   | string

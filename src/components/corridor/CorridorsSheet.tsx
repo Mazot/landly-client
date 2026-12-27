@@ -1,12 +1,14 @@
 import { compact } from 'es-toolkit'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router-dom'
 import { Button, Callout, Card, CorridorFields, Field, Heading, List, Select, Sheet } from '@/components/ui'
 import { useAllCountries, useOrganisationTypes } from '@/hooks/useCommon'
 import { useCorridors, useCreateCorridor, useSetDefaultCorridor } from '@/hooks/useCorridors'
 import { useCurrentCorridor } from '@/hooks/useCurrentCorridor'
 import { useGuestCorridor } from '@/hooks/useGuestCorridor'
 import { apiErrorConstraint } from '@/lib/errors'
+import { ROUTES } from '@/lib/routes'
 import { useAuthStore } from '@/stores/authStore'
 import { useCorridorStore } from '@/stores/corridorStore'
 import type { Corridor, Country } from '@/types/api'
@@ -28,15 +30,17 @@ export function CorridorsSheet({ onClose }: { onClose: () => void }) {
 function GuestCorridor({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const corridor = useGuestCorridor()
+  // Opened from the nav pill: over the chats it must not promise a map.
+  const chats = useLocation().pathname === ROUTES.chats
   return (
     <Sheet
       open
       onClose={onClose}
       title={t('corridors.guestTitle')}
-      subtitle={t('corridors.guestSubtitle')}
+      subtitle={t(chats ? 'corridors.guestChatsSubtitle' : 'corridors.guestSubtitle')}
       footer={
         <Button variant="accent" block disabled={!corridor.ready} onClick={() => (corridor.commit(), onClose())}>
-          {t('corridors.showMap')}
+          {t(chats ? 'corridors.showChats' : 'corridors.showMap')}
         </Button>
       }
     >

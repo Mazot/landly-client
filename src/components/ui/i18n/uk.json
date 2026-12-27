@@ -28,5 +28,21 @@
     "confirmed": "Підтверджено",
     "claimed": "Профіль підтверджено",
     "declined": "Відмова"
+  },
+  "link": {
+    "kind": {
+      "channel": "Канал у {{platform}}",
+      "chat": "Чат у {{platform}}",
+      "group": "Група у {{platform}}",
+      "bot": "Бот у {{platform}}"
+    },
+    "inviteLink": "Посилання-запрошення",
+    "open": "Відкрити",
+    "join": "Приєднатися",
+    "start": "Запустити",
+    "save": "Зберегти «{{name}}»",
+    "unsave": "Прибрати «{{name}}» зі збережених",
+    "report": "Поскаржитися на «{{name}}»",
+    "moreLanguages": "+{{count}}"
   }
 }

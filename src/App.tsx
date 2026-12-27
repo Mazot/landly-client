@@ -15,6 +15,7 @@ const SignUpPage = lazy(() => import('@/pages/SignUpPage'))
 const GoogleCallbackPage = lazy(() => import('@/pages/GoogleCallbackPage'))
 const MapPage = lazy(() => import('@/pages/MapPage'))
 const PlacePage = lazy(() => import('@/pages/PlacePage'))
+const ChatsPage = lazy(() => import('@/pages/ChatsPage'))
 const AddPlacePage = lazy(() => import('@/pages/AddPlacePage'))
 const AddPlaceSentPage = lazy(() => import('@/pages/AddPlaceSentPage'))
 const EditPlacePage = lazy(() => import('@/pages/EditPlacePage'))
@@ -22,7 +23,7 @@ const AccountPage = lazy(() => import('@/pages/AccountPage'))
 const EditProfilePage = lazy(() => import('@/pages/EditProfilePage'))
 
 /**
- * Screens are added one design section at a time (done: sign in & sign up, the map, a place's panel and page, add a place, edit a place, account).
+ * Screens are added one design section at a time (done: sign in & sign up, the map, a place's panel and page, add a place, edit a place, account, chats & bots).
  * Claim links point to `/claim/{token}`; `ROUTES.map` is public and is where a signed-in user lands.
  */
 function App() {
@@ -43,6 +44,7 @@ function App() {
             <Route path={`${ROUTES.place}/:id/edit`} element={<EditPlacePage />} />
           </Route>
         </Route>
+        <Route path={ROUTES.chats} element={<ChatsPage />} />
         <Route element={<RequireAuth />}>
           <Route path={`${ROUTES.addSent}/:id`} element={<AddPlaceSentPage />} />
           <Route path={ROUTES.account} element={<AccountPage />} />

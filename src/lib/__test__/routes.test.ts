@@ -3,7 +3,7 @@ import { afterSignIn, placePath, ROUTES } from '../routes'
 
 describe('ROUTES', () => {
   it('keeps the paths other places depend on', () => {
-    expect(ROUTES).toEqual({ landing: '/', signIn: '/signin', signUp: '/signup', map: '/map', people: '/people', countries: '/countries', saved: '/saved', account: '/account', accountEdit: '/account/edit', add: '/add', addSent: '/add/sent', place: '/place' })
+    expect(ROUTES).toEqual({ landing: '/', signIn: '/signin', signUp: '/signup', map: '/map', chats: '/chats', people: '/people', countries: '/countries', saved: '/saved', account: '/account', accountEdit: '/account/edit', add: '/add', addSent: '/add/sent', place: '/place' })
   })
 
   it('builds the full page of a place', () => {

@@ -123,6 +123,12 @@ describe('App routes', () => {
     expect(await screen.findByRole('heading', { name: 'Edit profile' })).toBeInTheDocument()
   })
 
+  it('/chats is public: a guest browses the links without an account', async () => {
+    capture('get', '/api/common/countries', [])
+    renderApp(<App />, { route: '/chats' })
+    expect(await screen.findByRole('heading', { level: 1, name: 'Chats & channels' })).toBeInTheDocument()
+  })
+
   it('/place/{id} is public: a guest opens a place\'s full page', async () => {
     capture('get', '/api/organisation/fetch/p1', { ...organisation({ id: 'p1', name: 'Public place', latitude: null, longitude: null }) })
     capture('get', '/api/common/countries', [])

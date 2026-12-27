@@ -28,5 +28,21 @@
     "confirmed": "Подтверждено",
     "claimed": "Профиль подтверждён",
     "declined": "Отказ"
+  },
+  "link": {
+    "kind": {
+      "channel": "Канал в {{platform}}",
+      "chat": "Чат в {{platform}}",
+      "group": "Группа в {{platform}}",
+      "bot": "Бот в {{platform}}"
+    },
+    "inviteLink": "Ссылка-приглашение",
+    "open": "Открыть",
+    "join": "Вступить",
+    "start": "Запустить",
+    "save": "Сохранить «{{name}}»",
+    "unsave": "Убрать «{{name}}» из сохранённых",
+    "report": "Пожаловаться на «{{name}}»",
+    "moreLanguages": "+{{count}}"
   }
 }

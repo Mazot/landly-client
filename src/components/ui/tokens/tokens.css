@@ -64,6 +64,14 @@
   --type-community-soft: #E8D9E9;
   --type-volunteer: #C7613F;
   --type-volunteer-soft: #F4D7C9;
+  --platform-telegram: #34708F;
+  --platform-telegram-soft: #DCE9EF;
+  --platform-whatsapp: #2F7A52;
+  --platform-whatsapp-soft: #DDEBE1;
+  --platform-facebook: #4A5F8C;
+  --platform-facebook-soft: #DFE3EE;
+  --platform-viber: #6E5A99;
+  --platform-viber-soft: #E6DFF0;
 
   /* Pastel country fills */
   --country-1: #F0E4D3;

@@ -31,13 +31,17 @@ What a place page tells you:
 - what the community says — recent check-ins with tips, and reviews with a rating breakdown;
 - who added the place and when.
 
+### Chats and bots
+
+Where people of your corridor already talk: Telegram, WhatsApp, Facebook and Viber chats, channels, groups and bots, by topic and city, checked by moderators. Open one straight from its card, or keep it for later. Anyone with an account can add a link that helped them — a moderator checks it first — and report one that asks for money or documents.
+
 ### Adding and editing places
 
 Anyone with an account can add a place: pick it on Google Maps or drop a pin, describe it, set the hours and add photos. A new place appears on the map at once, marked *pending review*, and becomes a regular one when a moderator approves it. The person who added a place can edit it later; editing a place that is already live sends it back to review, so approved information never changes unchecked. Moderators can ask for changes, and the note shows up in the author's account.
 
 ### Your account
 
-Your profile and counters, the languages you speak, your places and recommendations with where each one stands in moderation, and your corridors.
+Your profile and counters, the languages you speak, your places, recommendations and links with where each one stands in moderation, and your corridors.
 
 ### Languages
 
@@ -47,7 +51,7 @@ English, Russian and Ukrainian.
 
 | | |
 |---|---|
-| ✅ Done | Sign in and sign up (email or Google), the map with filters and corridors, the place panel and page, adding and editing places with photos, the account and profile editing — each on phone, tablet and desktop |
+| ✅ Done | Sign in and sign up (email or Google), the map with filters and corridors, the place panel and page, adding and editing places with photos, the catalogue of chats and bots with adding and reporting links, the account and profile editing — each on phone, tablet and desktop |
 | 🔜 Next | People (recommended helpers), countries, saved places, writing reviews and reporting a problem, a full photo gallery |
 
 Landly Client is the web app. It talks to [landly-server](../landly-server), which owns the data, the moderation rules and the accounts.

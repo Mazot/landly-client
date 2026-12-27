@@ -33,6 +33,13 @@ export const colors = {
     community: { DEFAULT: '#8B5A8C', soft: '#E8D9E9' },
     volunteer: { DEFAULT: '#C7613F', soft: '#F4D7C9' },
   },
+  // Platforms of community links: tile and chip dot.
+  platform: {
+    telegram: { DEFAULT: '#34708F', soft: '#DCE9EF' },
+    whatsapp: { DEFAULT: '#2F7A52', soft: '#DDEBE1' },
+    facebook: { DEFAULT: '#4A5F8C', soft: '#DFE3EE' },
+    viber: { DEFAULT: '#6E5A99', soft: '#E6DFF0' },
+  },
   // Pastel country fills (map)
   country: { 1: '#F0E4D3', 2: '#E7E3D2', 3: '#E5DDC9', 4: '#EBD9C9', 5: '#DCE3D5', 6: '#E2DACB', 7: '#EFE0D0', water: '#E8E9E4' },
 }

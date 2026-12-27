@@ -42,7 +42,7 @@ export function Segmented<T extends string>({ options, label, value, defaultValu
             tabIndex={radioTabIndex(i, checkedIndex)}
             onClick={() => setCurrent(o.value)}
             className={clsx(
-              'flex min-h-11 touch-manipulation items-center justify-center gap-1.5 rounded-r2 leading-none font-semibold whitespace-nowrap transition-colors lg:min-h-0',
+              'flex min-h-11 min-w-11 touch-manipulation items-center justify-center gap-1.5 rounded-r2 leading-none font-semibold whitespace-nowrap transition-colors lg:min-h-0 lg:min-w-0',
               FOCUS_RING,
               block ? 'flex-1' : 'flex-none',
               size === 'md' ? 'px-3.25 text-label lg:h-8' : 'px-2.5 text-xs lg:h-7',

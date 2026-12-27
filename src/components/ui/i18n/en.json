@@ -26,5 +26,21 @@
     "confirmed": "Confirmed",
     "claimed": "Claimed",
     "declined": "Declined"
+  },
+  "link": {
+    "kind": {
+      "channel": "{{platform}} channel",
+      "chat": "{{platform}} chat",
+      "group": "{{platform}} group",
+      "bot": "{{platform}} bot"
+    },
+    "inviteLink": "Invite link",
+    "open": "Open",
+    "join": "Join",
+    "start": "Start",
+    "save": "Save {{name}}",
+    "unsave": "Remove {{name}} from saved",
+    "report": "Report {{name}}",
+    "moreLanguages": "+{{count}}"
   }
 }

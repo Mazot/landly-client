@@ -17,7 +17,7 @@ src/components/ui/
 ├── DS/                 # reusable, purely visual components (Button, TextField, Sheet, Card, TabBar, Icon + iconPaths, Logo, …), one per file
 │   └── stories/        # their Storybook stories: <Name>.stories.tsx
 ├── stories/            # stories of the product components below + Tokens.stories.tsx
-└── <Component>.tsx     # product components: data-aware (Chip, ChipGroup, Tag, TypeTag, StatusBadge, TypeBar, RatingBreakdown, Dropzone, StarInput), domain-specific (CorridorFields, CorridorFlags, OpenStatus, Rating) or screen frames (AuthLayout, MapBackdrop, MapLayout) · map pieces (MapPin, CorridorPill, CorridorBubble, VerifiedMark)
+└── <Component>.tsx     # product components: data-aware (Chip, ChipGroup, Tag, TypeTag, StatusBadge, TypeBar, RatingBreakdown, Dropzone, StarInput, PlatformTile, LinkCard), domain-specific (CorridorFields, CorridorFlags, OpenStatus, Rating) or screen frames (AuthLayout, MapBackdrop, MapLayout) · map pieces (MapPin, CorridorPill, CorridorBubble, VerifiedMark)
 ```
 
 `tailwind.config.ts` builds the theme from `tokens.ts`, so a token is added in one place
@@ -63,14 +63,17 @@ src/components/ui/
 | | `MapPin` | round map marker coloured by org type · `slug`, `label` (place name), `color` (custom types), `selected` (larger, ring, name above) — a child of `<AdvancedMarker>` |
 | | `CorridorPill` / `CorridorBubble` | current corridor as a pill (app bar, dark over the map) · dark summary over the map: `from` / `to` flags, `label`, `title`, `detail`, `onClick` |
 | | `VerifiedMark` | the blue check after a verified place's name |
+| | `PlatformTile` | a community link's platform colour with its kind icon · `platform`, `kind`, `size` md / lg (class maps and brand names in `constants/platforms.ts`) |
+| | `LinkCard` | a chat / channel / group / bot: tile, name, verified mark, topic · city · languages, member count, bookmark, report and "Join / Open / Start" (new tab) |
 | | `TypeBar` | stacked share bar + legend by org type · `segments` (`slug`, `label`, `count`), `label` |
 | | `RatingBreakdown` | reviews per rating, bars scaled to the most common one (star colour) · `rows` (`rating`, `count`, highest first), `label`, `rowLabel` |
 | Forms | `Field` | `label`, `optional`, `hint`, `error` — wires id / describedby / invalid into the control · `group` for a control that names itself (ChipGroup, ColorSwatches, Segmented): the label becomes a caption |
 | | `TextField` / `SearchField` | `icon`, `leading`, `trailing`, `addon`, `size`, `variant` default · filled · floating; password toggle |
 | | `FormNote` | centred muted line under a form · `size` md / sm |
 | | `TextArea`, `Select` | `Select`: `options`, `placeholder` (native select) |
-| | `Chip` / `ChipGroup` | `selected`, `orgType`, `solid` (selected type fills dark, for filter sheets), `add` / `options`, `multiple`, `value`, `onAdd`, `scroll` (one line, no scrollbar) |
+| | `Chip` / `ChipGroup` | `selected`, `orgType`, `platform` (dot), `solid` (selected type fills dark, for filter sheets), `add` / `options`, `multiple`, `value`, `onAdd`, `scroll` (one line, no scrollbar) |
 | | `Segmented` | `options` (+`count`), `block`, `size` |
+| | `OptionList` | vertical one-of-many with counters (sidebar topics) · `options`, `value`, `onChange` |
 | | `Switch`, `Checkbox`, `RadioGroup` | boolean / boolean + description / one of options |
 | | `ColorSwatches`, `StarInput` | pick one colour from `colors` (`colorLabel` gives swatches readable names) · review rating |
 | | `Dropzone` | `onFiles`, `onReject` (type / 10 MB like the server), `upload` progress |

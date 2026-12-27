@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { capture, type MultipartParts } from '@/test/server'
 import { commonApi } from '../common.service'
+import { communityLinkApi } from '../community-link.service'
 import { corridorApi } from '../corridor.service'
 import { countryConnectionApi } from '../country-connection.service'
 import { healthcheckApi } from '../healthcheck.service'
@@ -116,6 +117,17 @@ const cases: Case[] = [
   { name: 'saved.create', call: () => savedApi.create({ kind: 'person', target_id: ID, note: 'call later' }), method: 'post', path: '/api/saved/create', body: { kind: 'person', target_id: ID, note: 'call later' }, response: OK },
   { name: 'saved.remove', call: () => savedApi.remove(ID), method: 'delete', path: `/api/saved/delete/${ID}`, response: 'OK', void: true },
 
+  // community link
+  { name: 'communityLink.list', call: () => communityLinkApi.list({ from_country_id: ID, to_country_id: ID2, kinds: ['chat', 'group'], platforms: ['telegram'], q: 'kita', sort: 'newest', limit: 20 }), method: 'get', path: '/api/community-link/list', query: { from_country_id: ID, to_country_id: ID2, kinds: 'chat,group', platforms: 'telegram', q: 'kita', sort: 'newest', limit: '20' }, response: { items: [], total: 0 } },
+  { name: 'communityLink.facets', call: () => communityLinkApi.facets({ from_country_id: ID, to_country_id: ID2 }), method: 'get', path: '/api/community-link/facets', query: { from_country_id: ID, to_country_id: ID2 }, response: OK },
+  { name: 'communityLink.fetch', call: () => communityLinkApi.fetch(ID), method: 'get', path: `/api/community-link/fetch/${ID}`, response: OK },
+  { name: 'communityLink.mine', call: () => communityLinkApi.mine({ limit: 20, offset: 20 }), method: 'get', path: '/api/community-link/mine', query: { limit: '20', offset: '20' }, response: { items: [], total: 0 } },
+  { name: 'communityLink.preview', call: () => communityLinkApi.preview({ url: '@kita' }), method: 'post', path: '/api/community-link/preview', body: { url: '@kita' }, response: OK },
+  { name: 'communityLink.create', call: () => communityLinkApi.create({ from_country_id: ID, to_country_id: ID2, url: '@kita', kind: 'chat', name: 'Kita', topic: 'kids' }), method: 'post', path: '/api/community-link/create', body: { from_country_id: ID, to_country_id: ID2, url: '@kita', kind: 'chat', name: 'Kita', topic: 'kids' }, response: OK },
+  { name: 'communityLink.update', call: () => communityLinkApi.update(ID, { city: '' }), method: 'put', path: `/api/community-link/update/${ID}`, body: { city: '' }, response: OK },
+  { name: 'communityLink.remove', call: () => communityLinkApi.remove(ID), method: 'delete', path: `/api/community-link/delete/${ID}`, response: 'OK', void: true },
+  { name: 'communityLink.verify', call: () => communityLinkApi.verify(ID, { verified: true }), method: 'put', path: `/api/community-link/verify/${ID}`, body: { verified: true }, response: OK },
+
   // report
   { name: 'report.create', call: () => reportApi.create({ target_kind: 'org', target_id: ID, reason: 'Closed' }), method: 'post', path: '/api/report/create', body: { target_kind: 'org', target_id: ID, reason: 'Closed' }, response: OK },
 
@@ -141,7 +153,7 @@ describe('services', () => {
   })
 
   it('covers every service method', () => {
-    const apis = { commonApi, corridorApi, countryConnectionApi, healthcheckApi, imageApi, moderationApi, organisationApi, personApi, reportApi, reviewApi, savedApi, userApi }
+    const apis = { commonApi, communityLinkApi, corridorApi, countryConnectionApi, healthcheckApi, imageApi, moderationApi, organisationApi, personApi, reportApi, reviewApi, savedApi, userApi }
     const methods = Object.values(apis).reduce((n, api) => n + Object.keys(api).length, 0)
     const tested = new Set(cases.map((c) => c.name.split(' ')[0]))
     // imageApi.upload is covered separately (multipart) below.
